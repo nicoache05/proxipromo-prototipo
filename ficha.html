@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ficha · ProxiPromo</title>
+  <style>
+    @page { size: A4; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #1f2c34;
+      max-width: 186mm;
+      margin: 0 auto;
+      padding: 10px;
+      font-size: 10.5pt;
+      line-height: 1.35;
+    }
+    header { border-bottom: 3px solid #075e54; padding-bottom: 6px; margin-bottom: 8px; }
+    h1 { margin: 0; font-size: 20pt; color: #075e54; }
+    header p { margin: 2px 0 0; color: #667781; font-size: 9pt; }
+    h2 {
+      font-size: 10pt; text-transform: uppercase; letter-spacing: .5px;
+      color: #075e54; margin: 0 0 3px;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+    .box { margin-bottom: 8px; }
+    .box p { margin: 0; }
+    .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .shots figure { margin: 0; text-align: center; }
+    .shots img { width: 100%; height: 66mm; object-fit: cover; object-position: top; border: 1px solid #ccc; border-radius: 6px; }
+    .shots figcaption { font-size: 8.5pt; color: #667781; }
+    .fill {
+      border: 1.5px dashed #b0b0b0;
+      border-radius: 6px;
+      min-height: 22mm;
+      padding: 6px;
+      color: #b3261e;
+      font-weight: 600;
+      font-size: 9pt;
+    }
+    .fill.tall { min-height: 30mm; }
+    blockquote { margin: 0; padding: 4px 8px; background: #f3fbf9; border-left: 3px solid #128c7e; font-style: italic; }
+    .print-btn { position: fixed; top: 10px; right: 10px; padding: 8px 12px; background: #25d366; color: #fff; border: 0; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    @media print { .print-btn { display: none; } body { padding: 0; } }
+  </style>
+</head>
+<body>
+  <button class="print-btn" onclick="window.print()">Imprimir / PDF</button>
+
+  <header>
+    <h1>ProxiPromo</h1>
+    <p>Proyecto ABP · Creación de Valor y Emprendimiento · UIDE Loja · Docente: Alex Cárdenas · Equipo: [TU NOMBRE] y Miguel Ponce</p>
+  </header>
+
+  <div class="grid">
+    <div class="box">
+      <h2>Cliente</h2>
+      <p>Jóvenes de 18 a 30 años en Loja que van a cafeterías y comida rápida.</p>
+    </div>
+    <div class="box">
+      <h2>Problema</h2>
+      <p>No se enteran de las ofertas del día y, cuando ven una promo, no saben si sigue vigente ni cómo canjearla.</p>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>Supuesto que probamos</h2>
+    <blockquote>"Un joven de 18 a 30 años entenderá la oferta del día y sabrá qué mostrar en caja para canjearla sin ayuda."</blockquote>
+  </div>
+
+  <div class="box">
+    <h2>Prototipo</h2>
+    <div class="shots">
+      <figure><img src="capturas/chat.png" alt="Pantalla 1: mensaje de las 9 a. m."><figcaption>1 · Mensaje de las 9 a. m.</figcaption></figure>
+      <figure><img src="capturas/codigo.png" alt="Pantalla 2: código para mostrar en caja"><figcaption>2 · Código para caja</figcaption></figure>
+      <figure><img src="capturas/canje.png" alt="Pantalla 3: canje confirmado"><figcaption>3 · Canje confirmado</figcaption></figure>
+    </div>
+    <p style="font-size:8.5pt;color:#667781;margin-top:3px">Web simulada: https://nicoache05.github.io/proxipromo-prototipo/ · Oferta "2x1 en capuchinos" usada como ejemplo.</p>
+  </div>
+
+  <div class="box">
+    <h2>Tarea de los participantes</h2>
+    <p>Situación igual para los 2: <em>"Son las 9 a. m., te llega este mensaje. Muéstrame qué harías para usar la oferta."</em> Primer intento sin ayuda. Se observa si llegan al código sin ayuda, dónde se traban y cuánto tardan; luego 3 preguntas (qué ofrece y para quién, en qué situación lo usarían y cómo lo resuelven hoy, qué fue difícil o innecesario).</p>
+  </div>
+
+  <div class="box">
+    <h2>Resultados observados</h2>
+    <div class="fill tall">[COMPLETAR TRAS LA PRUEBA]</div>
+  </div>
+
+  <div class="grid">
+    <div class="box">
+      <h2>Ajuste propuesto</h2>
+      <div class="fill">[COMPLETAR TRAS LA PRUEBA]</div>
+    </div>
+    <div class="box">
+      <h2>Pregunta para la siguiente prueba</h2>
+      <div class="fill">[COMPLETAR TRAS LA PRUEBA]</div>
+    </div>
+  </div>
+</body>
+</html>
