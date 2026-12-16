@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#075e54">
+  <meta name="theme-color" content="#1f1235">
   <title>ProxiPromo · Prototipo</title>
   <script>
     // Enlaces antiguos del modo observador / capturas → flujo del mensaje de las 9 a. m.
@@ -25,21 +25,32 @@
     <!-- INICIO -->
     <section class="screen" id="v-inicio">
       <div class="home">
-        <div class="home-logo">P</div>
-        <h1>ProxiPromo</h1>
-        <p class="home-sub">Pasa cerca de un local y te llega su promo del día.</p>
-        <a class="entry" href="#estudiante">
-          <span class="entry-emoji">🎓</span>
-          <span><strong>Soy estudiante</strong><small>Gratis · recibe avisos cuando estés cerca de un local</small></span>
-        </a>
-        <a class="entry" href="#negocio">
-          <span class="entry-emoji">🏪</span>
-          <span><strong>Soy negocio</strong><small>Suscríbete y avisa a los estudiantes que pasan cerca</small></span>
-        </a>
-        <a class="home-link" href="mensaje.html">Ver el mensaje de las 9 a. m. (demo)</a>
-        <button id="btnInstalar" class="btn btn-secondary hidden">📲 Instalar app</button>
-        <p id="iosHint" class="home-hint hidden">Para instalarla en iPhone: toca Compartir → "Agregar a inicio".</p>
-        <p class="proto-note">Prototipo académico · UIDE Loja. Datos y precios de ejemplo. No se cobra nada.</p>
+        <div class="home-hero">
+          <div class="home-logo">P</div>
+          <h1>ProxiPromo</h1>
+          <p class="home-sub">Pasa cerca, recibe la promo, ahorra.</p>
+          <div class="home-floating" aria-hidden="true"><span>☕</span><span>🍔</span><span>🍕</span><span>🧁</span></div>
+        </div>
+        <div class="home-body">
+          <a class="entry entry-main" href="#promos">
+            <span class="entry-emoji">🔥</span>
+            <span><strong>Ver promos cerca de mí</strong><small>Gratis · te avisamos cuando pases junto a un local</small></span>
+            <span class="entry-arrow">›</span>
+          </a>
+          <a class="entry" href="#negocio">
+            <span class="entry-emoji">🏪</span>
+            <span><strong>Soy negocio</strong><small>Suscríbete y avisa a quienes pasan cerca</small></span>
+            <span class="entry-arrow">›</span>
+          </a>
+          <ol class="how">
+            <li><span>📍</span>Activa tu ubicación</li>
+            <li><span>🔔</span>Pasa cerca de un local</li>
+            <li><span>🎟️</span>Muestra tu código en caja</li>
+          </ol>
+          <button id="btnInstalar" class="btn btn-secondary hidden">📲 Instalar app</button>
+          <p id="iosHint" class="home-hint hidden">Para instalarla en iPhone: toca Compartir → "Agregar a inicio".</p>
+          <p class="proto-note">Versión de prueba · Loja. Locales y precios de ejemplo. No se cobra nada.</p>
+        </div>
       </div>
     </section>
 
@@ -47,7 +58,7 @@
     <section class="screen" id="v-negocio">
       <header class="plain-header"><a class="back" href="#inicio" aria-label="Volver">←</a><strong>Planes para negocios</strong></header>
       <div class="scroll">
-        <p class="lead">Cuando un estudiante pasa dentro del radio de tu plan, le llega tu promoción al celular.</p>
+        <p class="lead">Cuando alguien pasa dentro del radio de tu plan, le llega tu promoción al celular.</p>
         <p class="tag-example">Precios de ejemplo · mensuales en USD</p>
         <div id="planes" class="plans"></div>
         <a id="irPanel" class="btn btn-secondary hidden" href="#panel">Ya tengo plan: ir a mi panel</a>
@@ -94,7 +105,7 @@
 
         <div class="form">
           <h2>Ubicación de tu local</h2>
-          <p class="hint">Toca el mapa para ubicar tu local o usa el GPS del celular. El círculo es el radio en el que se avisa a los estudiantes.</p>
+          <p class="hint">Toca el mapa para ubicar tu local o usa el GPS del celular. El círculo es el radio en el que se avisa a las personas que pasan.</p>
           <svg id="mapaNegocio" class="mapa" aria-label="Mapa de tu local"></svg>
           <button type="button" id="btnUbicarGPS" class="btn btn-secondary">📡 Usar mi ubicación actual (GPS)</button>
           <p id="ubicEstado" class="hint"></p>
@@ -107,6 +118,14 @@
           </label>
           <label>Nombre del local
             <input id="pLocal" required maxlength="40">
+          </label>
+          <label>Tipo de local
+            <select id="pTipo">
+              <option value="Cafetería">☕ Cafetería</option>
+              <option value="Comida rápida">🍔 Comida rápida</option>
+              <option value="Postres">🧁 Postres</option>
+              <option value="Otro">🛍️ Otro</option>
+            </select>
           </label>
           <label>Oferta
             <textarea id="pOferta" required maxlength="140" rows="3" placeholder="Ej.: 2x1 en capuchinos"></textarea>
@@ -137,59 +156,73 @@
       </div>
     </section>
 
-    <!-- ESTUDIANTE · LISTA -->
-    <section class="screen" id="v-estudiante">
-      <header class="plain-header"><a class="back" href="#inicio" aria-label="Volver">←</a><strong>Cerca de ti</strong></header>
-      <div class="filters" role="group" aria-label="Ubicación">
-        <button class="chip" data-modo="sim">🚶 Simulador</button>
-        <button class="chip" data-modo="gps">📡 GPS real</button>
-        <button id="btnNotif" class="chip chip-notif">🔔 Activar avisos</button>
-      </div>
-      <div class="scroll list-bg">
-        <div class="map-card">
-          <svg id="mapaEstudiante" class="mapa" aria-label="Mapa con tu ubicación y los locales"></svg>
-          <div id="simControles" class="sim-controls">
-            <button id="btnCaminar" class="btn btn-primary">▶ Caminar</button>
-            <button id="btnReiniciarAvisos" class="btn btn-secondary">Reiniciar avisos</button>
-          </div>
-          <p id="ubicTexto" class="hint"></p>
+    <!-- PERSONAS · PROMOS CERCA -->
+    <section class="screen" id="v-promos">
+      <header class="promos-hero">
+        <div class="promos-top">
+          <a class="back" href="#inicio" aria-label="Volver">←</a>
+          <span class="promos-brand">ProxiPromo</span>
+          <button id="btnNotif" class="bell" aria-label="Avisos">🔔</button>
         </div>
-        <h2>Cerca de ti ahora</h2>
-        <div id="lista"></div>
-        <h2 class="mt">Otras promos de hoy (fuera de alcance)</h2>
-        <div id="listaLejos"></div>
-        <p class="proto-note">Las marcadas como "Ejemplo" son locales ficticios o genéricos.</p>
+        <h1>Promos cerca de ti</h1>
+        <button id="ubicPill" class="ubic-pill">📍 Activar ubicación</button>
+      </header>
+      <div class="cats" id="cats" role="group" aria-label="Categorías"></div>
+      <div class="scroll list-bg" id="promosScroll">
+        <div id="activarCard" class="activar hidden">
+          <div class="activar-emoji">📍🔔</div>
+          <strong>Te avisamos cuando pases cerca de una promo</strong>
+          <p>Activa tu ubicación y los avisos. Solo se usa mientras tienes la app abierta.</p>
+          <button id="btnActivar" class="btn btn-primary btn-big">Activar ubicación y avisos</button>
+        </div>
+        <p id="ubicTexto" class="ubic-texto hidden"></p>
+        <div id="secCerca" class="hidden">
+          <h2 class="sec-title">🔥 Estás cerca</h2>
+          <div id="lista" class="cards"></div>
+        </div>
+        <h2 class="sec-title" id="tituloMas">Promos de hoy</h2>
+        <div id="listaLejos" class="cards"></div>
+        <details id="secTerminadas" class="terminadas hidden">
+          <summary>Ya terminaron hoy</summary>
+          <div id="listaTerminadas" class="cards"></div>
+        </details>
       </div>
     </section>
 
-    <!-- ESTUDIANTE · CÓDIGO -->
+    <!-- PERSONAS · CÓDIGO -->
     <section class="screen" id="v-codigo">
-      <header class="plain-header"><a class="back" href="#estudiante" aria-label="Volver">←</a><strong>Tu código</strong></header>
-      <div class="code-wrap">
-        <p class="code-local"><strong id="cLocal"></strong></p>
-        <p class="code-offer" id="cOferta"></p>
-        <div class="code-box" id="cBox">
-          <span class="code-label" id="cLabel">Muéstralo en caja</span>
-          <span class="code-value" id="cCodigo"></span>
-        </div>
-        <div class="timer">
-          <span class="timer-label" id="cTimerLabel">Tiempo restante</span>
-          <span class="timer-value" id="cTimer">--:--:--</span>
-          <span class="timer-hours" id="cHorario"></span>
+      <header class="plain-header"><a class="back" href="#promos" aria-label="Volver">←</a><strong>Tu código</strong></header>
+      <div class="code-wrap ticket-wrap">
+        <div class="ticket">
+          <div class="ticket-top">
+            <span class="ticket-emoji" id="cEmoji">☕</span>
+            <strong id="cLocal"></strong>
+            <span id="cOferta" class="ticket-offer"></span>
+          </div>
+          <div class="ticket-cut" aria-hidden="true"></div>
+          <div class="code-box" id="cBox">
+            <span class="code-label" id="cLabel">Muéstralo en caja</span>
+            <span class="code-value" id="cCodigo"></span>
+          </div>
+          <div class="timer">
+            <span class="timer-label" id="cTimerLabel">Tiempo restante</span>
+            <span class="timer-value" id="cTimer">--:--:--</span>
+            <span class="timer-hours" id="cHorario"></span>
+          </div>
         </div>
         <button class="btn btn-primary btn-big" id="btnCanjee">Ya lo canjeé</button>
       </div>
     </section>
 
-    <!-- ESTUDIANTE · CANJEADO -->
+    <!-- PERSONAS · CANJEADO -->
     <section class="screen" id="v-canjeado">
       <div class="done-wrap">
         <div class="check" aria-hidden="true">✓</div>
-        <h1>Canje confirmado</h1>
+        <h1>¡Canje confirmado!</h1>
         <p><strong id="kOferta"></strong></p>
         <p id="kLocal"></p>
         <p class="done-code">Código <span id="kCodigo"></span></p>
-        <a class="btn btn-secondary" href="#estudiante">Ver más promociones</a>
+        <a class="btn btn-primary" href="#promos">Ver más promos</a>
       </div>
     </section>
 
