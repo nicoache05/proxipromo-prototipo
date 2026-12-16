@@ -8,18 +8,18 @@ Prototipo **sencillo** (no es un producto final) del proyecto ABP **ProxiPromo**
 
 ProxiPromo envía cada día a las 9 a. m. un mensaje (estilo WhatsApp) con **una oferta válida solo ese día** en un local de Loja, con su horario y un código para mostrar en caja.
 
-- **Cliente:** jóvenes de 18 a 30 años en Loja que van a cafeterías y comida rápida.
+- **Cliente:** jóvenes de 18 a 30 años en Loja que van a cafeterías.
 - **Problema:** no se enteran de las ofertas del día y, cuando ven una promo, no saben si sigue vigente ni cómo canjearla.
 
 ## Cómo funciona
 
 - **Usuarios: personas** → usan la app **gratis**.
-- **Clientes: negocios** → pagan una **suscripción mensual**.
+- **Clientes: cafeterías** → pagan una **suscripción mensual**. Es nuestro segmento principal: la app es **solo de cafeterías**.
 - **Notificación por cercanía:** cuando una persona entra en el **radio del plan** del local (30, 100 o 300 m), le llega la notificación con la promo. Al tocarla ve su código para mostrar en caja.
 
-**Pantalla de inicio** con dos entradas: **Ver promos cerca de mí** (personas) y **Soy negocio**.
+**Pantalla de inicio** con dos entradas: **Ver promos de cafeterías** (personas) y **Tengo una cafetería**.
 
-### Soy negocio (cliente que paga)
+### Tengo una cafetería (cliente que paga)
 - **3 planes** en tarjetas comparables (precios **de ejemplo**, mensuales en USD; referencia: un café en Loja gasta menos de 200 USD/mes en publicidad):
 
 | | Básico | Medio (Recomendado) | Premium |
@@ -33,29 +33,29 @@ ProxiPromo envía cada día a las 9 a. m. un mensaje (estilo WhatsApp) con **una
 | Aparición destacada en la lista | — | — | ✓ |
 | Soporte prioritario | — | — | ✓ |
 
-- **Suscribirme** abre un **pago simulado** con el aviso visible *"Prototipo: no se cobra nada"*. No pide datos de tarjeta, solo el nombre del negocio y un método simulado. Después muestra una confirmación.
-- **Panel del negocio:**
+- **Suscribirme** abre un **pago simulado** con el aviso visible *"Prototipo: no se cobra nada"*. No pide datos de tarjeta, solo el nombre de la cafetería y un método simulado. Después muestra una confirmación.
+- **Panel de la cafetería:**
   - **Ubicación del local:** se toca el mapa o se usa **"Usar mi ubicación actual (GPS)"**. El círculo muestra el radio de aviso del plan.
-  - **Crear promoción:** día (de esta semana en adelante), nombre del local, oferta y horario de validez.
+  - **Crear promoción:** día (de esta semana en adelante), nombre de la cafetería, oferta y horario de validez.
   - El botón **"Ayúdame con IA"** (simulado, con texto sugerido de ejemplo) solo aparece en Medio y Premium.
   - El panel **respeta el límite semanal** del plan (semana de lunes a domingo).
 
-### Promos cerca de mí (personas, gratis)
+### Promos de cafeterías (personas, gratis)
 Diseñada como se vería la app publicada:
 - Cabecera con el estado de la ubicación y una campana 🔔 para activar los avisos.
 - Tarjeta **"Activar ubicación y avisos"**, que pide en un solo toque el permiso de ubicación (GPS real) y el de notificaciones.
-- **Categorías:** ✨ Todo, ☕ Cafetería, 🍔 Comida rápida, 🧁 Postres…
+- **Filtros:** ☕ Todas, 🟢 Vigentes ahora, ⭐ Destacadas. El emoji de cada tarjeta (☕ 🥐 🍰 🥤 🍪) se elige según la oferta.
 - **🔥 Estás cerca:** las promos de los locales en cuyo radio estás (o que ya te avisaron hoy).
 - **Promos de hoy:** el resto, con la distancia y cuántos metros faltan para recibir el aviso.
 - **Ya terminaron hoy:** las caducadas, en gris y plegadas al final.
-- Cada tarjeta muestra local, oferta, estado (**Vigente** / **Más tarde**), "Válido hoy de 15:00 a 18:00" y la distancia. Las promos de negocios **Premium** salen primero con ⭐ Destacado.
+- Cada tarjeta muestra local, oferta, estado (**Vigente** / **Más tarde**), "Válido hoy de 15:00 a 18:00" y la distancia. Las promos de cafeterías **Premium** salen primero con ⭐ Destacado.
 - El código se recibe **al pasar cerca**: al tocar la notificación se abre un **boleto** con el código grande, "Muéstralo en caja", el contador del tiempo restante y el botón **Ya lo canjeé**.
-- Las promos creadas en el panel del negocio **aparecen aquí** y avisan igual (se guardan en `localStorage` del dispositivo).
-- Incluye **5 locales de ejemplo** ficticios o genéricos alrededor del Parque Central, marcados como "Ejemplo".
+- Las promos creadas en el panel de la cafetería **aparecen aquí** y avisan igual (se guardan en `localStorage` del dispositivo).
+- Incluye **5 cafeterías de ejemplo** ficticias o genéricas alrededor del Parque Central, marcadas como "Ejemplo".
 
 ### Probar con GPS real (en la calle)
-1. En **Soy negocio**, suscríbete (pago simulado) y, **parado en el lugar del "local"**, toca **"Usar mi ubicación actual (GPS)"**. Crea una promo para hoy.
-2. En el mismo celular, ve a **Ver promos cerca de mí → Activar ubicación y avisos**.
+1. En **Tengo una cafetería**, suscríbete (pago simulado) y, **parado en el lugar del "local"**, toca **"Usar mi ubicación actual (GPS)"**. Crea una promo para hoy.
+2. En el mismo celular, ve a **Ver promos de cafeterías → Activar ubicación y avisos**.
 3. Aléjate más que el radio del plan y vuelve caminando: al entrar al radio llega la notificación.
 
 ### Modo demo para presentar en clase (oculto)
@@ -86,7 +86,7 @@ El guion está en [GUION_PRUEBA.md](GUION_PRUEBA.md) y la ficha de una página e
 Todo está en **un solo archivo**: [`config.js`](config.js).
 - `PROXI_CONFIG`: la oferta del mensaje de las 9 a. m.
 - `PROXI_PLANES`: precios de ejemplo, promos por semana, radio de aviso y beneficios de cada plan.
-- `PROXI_EJEMPLOS`: los locales de ejemplo (plan, posición en metros y promo).
+- `PROXI_EJEMPLOS`: las cafeterías de ejemplo (plan, posición en metros y promo).
 - `PROXI_MAPA`: punto de referencia del mapa (Parque Central de Loja).
 
 ## Modo observador (prueba con participantes)
@@ -103,7 +103,7 @@ En `mensaje.html` el reloj arranca en **9:00** (coincide con "Son las 9 a. m.").
 
 ## Borrar datos de prueba
 
-En el panel del negocio: **Borrar datos de prueba**. Borra la suscripción, las promos, los avisos y los canjes guardados en ese dispositivo.
+En el panel de la cafetería: **Borrar datos de prueba**. Borra la suscripción, las promos, los avisos y los canjes guardados en ese dispositivo.
 
 ## Cómo correrlo en tu computadora
 
@@ -117,7 +117,7 @@ Capturas del flujo de las 9 a. m.: `mensaje.html?pantalla=codigo` o `mensaje.htm
 
 | Archivo | Para qué |
 |---|---|
-| `index.html`, `portal.css`, `portal.js` | Inicio, sección negocios y sección personas |
+| `index.html`, `portal.css`, `portal.js` | Inicio, sección cafeterías y sección personas |
 | `mensaje.html`, `app.js` | Flujo del mensaje de las 9 a. m. + modo observador |
 | `styles.css` | Estilos comunes |
 | `config.js` | Textos, planes y ejemplos (editar aquí) |

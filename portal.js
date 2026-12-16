@@ -175,7 +175,7 @@
   }
   $("btnNotif").addEventListener("click", function () {
     if (!("Notification" in window)) { toast("Te mostraremos los avisos dentro de la app. En iPhone, instala la app para recibirlos como notificación."); return; }
-    if (Notification.permission === "granted") { toast("🔔 Avisos activos: te avisamos cuando pases cerca de una promo."); return; }
+    if (Notification.permission === "granted") { toast("🔔 Avisos activos: te avisamos cuando pases cerca de una cafetería con promo."); return; }
     if (Notification.permission === "denied") { toast("Los avisos están bloqueados. Actívalos en la configuración del navegador."); return; }
     Notification.requestPermission().then(function () { estadoBotonNotif(); if (Notification.permission === "granted") toast("🔔 ¡Listo! Te avisaremos."); });
   });
@@ -251,7 +251,7 @@
     var otros = EJEMPLOS.map(function (e) { return { x: e.x, y: e.y, alcance: PLANES[e.plan].alcance, plan: e.plan, nombre: e.local, off: true }; });
     dibujarMapa($("mapaNegocio"), {
       centro: Math.hypot(u.x, u.y) > 300 ? u : { x: 0, y: 0 },
-      locales: otros.concat([{ x: u.x, y: u.y, alcance: p.alcance, plan: sub.plan, nombre: sub.negocio || "Tu local" }]),
+      locales: otros.concat([{ x: u.x, y: u.y, alcance: p.alcance, plan: sub.plan, nombre: sub.negocio || "Tu cafetería" }]),
       yo: null
     });
   }
@@ -259,7 +259,7 @@
   function verPanel() {
     var sub = get(K.sub), p = PLANES[sub.plan];
     if (!sub.ubicacion) { sub.ubicacion = { x: -40, y: -60 }; set(K.sub, sub); }
-    $("panelPlan").innerHTML = "<strong>" + esc(sub.negocio) + "</strong><br>Plan " + p.nombre + " · avisa a las personas a " + p.alcance + " m de tu local";
+    $("panelPlan").innerHTML = "<strong>" + esc(sub.negocio) + "</strong><br>Plan " + p.nombre + " · avisa a las personas a " + p.alcance + " m de tu cafetería";
     if (!$("pLocal").value) $("pLocal").value = sub.negocio;
     if (!$("pFecha").value) $("pFecha").value = hoy();
     $("pFecha").min = hoy();
@@ -315,9 +315,9 @@
   });
 
   var IA_TEXTOS = [
-    function (l, o) { return o ? "¡Hoy en " + l + "! " + o + ". Muestra tu código ProxiPromo en caja y aprovecha." : "¡Hoy en " + l + "! 2x1 en tu bebida favorita. Ven con un amigo y muestra tu código en caja."; },
-    function (l, o) { return o ? o + " solo por hoy en " + l + ". ¿Pasas por aquí? Estás a pasos." : "Combo especial en " + l + ": bebida + snack a precio especial solo hoy."; },
-    function (l, o) { return o ? "Antojo resuelto: " + o + " en " + l + ". Válido solo hoy." : "Happy hour en " + l + ": 20% de descuento mostrando tu código ProxiPromo."; }
+    function (l, o) { return o ? "¡Hoy en " + l + "! " + o + ". Muestra tu código ProxiPromo en caja y aprovecha." : "¡Hoy en " + l + "! 2x1 en capuchinos. Ven con un amigo y muestra tu código en caja."; },
+    function (l, o) { return o ? o + " solo por hoy en " + l + ". ¿Pasas por aquí? Estás a pasos." : "Café + postre del día a precio especial en " + l + ", solo hoy."; },
+    function (l, o) { return o ? "Antojo resuelto: " + o + " en " + l + ". Válido solo hoy." : "Hora del café en " + l + ": 20% de descuento en bebidas frías mostrando tu código ProxiPromo."; }
   ];
   var iaIdx = 0;
   $("btnIA").addEventListener("click", function () {
@@ -341,7 +341,7 @@
     var todas = propias();
     todas.push({
       id: "m" + Date.now().toString(36), fecha: fecha, propia: true, destacado: !!p.destacado, plan: sub.plan, alcance: p.alcance,
-      x: sub.ubicacion.x, y: sub.ubicacion.y, tipo: $("pTipo").value,
+      x: sub.ubicacion.x, y: sub.ubicacion.y, tipo: "Cafetería",
       local: $("pLocal").value.trim(), oferta: $("pOferta").value.trim(), inicio: ini, fin: fin, publicar: pub || null, codigo: codigoNuevo()
     });
     set(K.promos, todas);
@@ -369,11 +369,18 @@
   // ============================================================
   //  PERSONAS
   // ============================================================
-  var catSel = "Todo";
-  var EMOJI_TIPO = { "Cafetería": "☕", "Comida rápida": "🍔", "Postres": "🧁", "Otro": "🛍️" };
-  var SLUG = { "Cafetería": "cafe", "Comida rápida": "rapida", "Postres": "postres", "Otro": "otro" };
-  function tipoDe(p) { return EMOJI_TIPO[p.tipo] ? p.tipo : "Otro"; }
-  function emojiDe(p) { return p.emoji || EMOJI_TIPO[tipoDe(p)]; }
+  // Segmento: solo cafeterías. El emoji de la tarjeta se elige según la oferta.
+  var filtro = "todas";
+  var FILTROS = { todas: "☕ Todas", vigentes: "🟢 Vigentes ahora", destacadas: "⭐ Destacadas" };
+  function emojiDe(p) {
+    if (p.emoji) return p.emoji;
+    var o = (p.oferta || "").toLowerCase();
+    if (/torta|pastel|cheesecake|postre/.test(o)) return "🍰";
+    if (/croissant|pan|empanada|sanduche|sándwich|humita|tamal/.test(o)) return "🥐";
+    if (/frapp|helado|batido|smoothie|frío|frio/.test(o)) return "🥤";
+    if (/galleta|brownie|cookie/.test(o)) return "🍪";
+    return "☕";
+  }
 
   function entrarPromos() {
     if (get(K.ubicOk, false)) iniciarGPS();
@@ -385,7 +392,7 @@
   function tarjeta(p, d, cerca) {
     var st = estado(p);
     var aviso = !cerca && st !== "caducada" && d != null ? "Te avisamos a menos de " + p.alcance + " m · faltan " + metros(d - p.alcance) : "";
-    return '<div class="pcard cat-' + SLUG[tipoDe(p)] + " " + st + (cerca ? " cerca" : "") + (p.destacado && st !== "caducada" ? " dest" : "") +
+    return '<div class="pcard cat-cafe ' + st + (cerca ? " cerca" : "") + (p.destacado && st !== "caducada" ? " dest" : "") +
       '" data-id="' + p.id + '" role="button" tabindex="0">' +
       '<div class="pcard-img">' + emojiDe(p) + "</div>" +
       '<div class="pcard-body">' +
@@ -413,10 +420,8 @@
   function verLista() {
     if (vistaActual !== "promos") return;
     var todas = promosDeHoy().filter(publicada);
-    var tipos = ["Todo"].concat(Object.keys(EMOJI_TIPO).filter(function (t) { return todas.some(function (p) { return tipoDe(p) === t; }); }));
-    if (tipos.indexOf(catSel) < 0) catSel = "Todo";
-    $("cats").innerHTML = tipos.map(function (t) {
-      return '<button class="cat' + (t === catSel ? " on" : "") + '" data-cat="' + t + '">' + (t === "Todo" ? "✨ Todo" : EMOJI_TIPO[t] + " " + t) + "</button>";
+    $("cats").innerHTML = Object.keys(FILTROS).map(function (f) {
+      return '<button class="cat' + (f === filtro ? " on" : "") + '" data-cat="' + f + '">' + FILTROS[f] + "</button>";
     }).join("");
 
     var activo = yo != null, buscando = gpsWatch != null && !activo;
@@ -425,10 +430,10 @@
     $("ubicPill").classList.toggle("ok", activo);
     $("activarCard").classList.toggle("hidden", activo || buscando);
     var lejosCentro = activo ? Math.hypot(yo.x, yo.y) : 0;
-    var txt = gpsError ? gpsInfo : (lejosCentro > 2000 ? "Estás a " + metros(lejosCentro) + " del centro de Loja. Te avisaremos cuando pases cerca de un local con promo." : "");
+    var txt = gpsError ? gpsInfo : (lejosCentro > 2000 ? "Estás a " + metros(lejosCentro) + " del centro de Loja. Te avisaremos cuando pases cerca de una cafetería con promo." : "");
     $("ubicTexto").textContent = txt; $("ubicTexto").classList.toggle("hidden", !txt);
 
-    var conD = todas.filter(function (p) { return catSel === "Todo" || tipoDe(p) === catSel; })
+    var conD = todas.filter(function (p) { return filtro === "todas" || (filtro === "vigentes" ? estado(p) === "vigente" : !!p.destacado); })
                     .map(function (p) { return { p: p, d: activo ? dist(yo, p) : null }; });
     var term = conD.filter(function (o) { return estado(o.p) === "caducada"; });
     var act = conD.filter(function (o) { return estado(o.p) !== "caducada"; });
@@ -440,7 +445,7 @@
     $("lista").innerHTML = cerca.map(function (o) { return tarjeta(o.p, o.d, true); }).join("");
     $("tituloMas").textContent = cerca.length ? "Más promos de hoy" : "Promos de hoy";
     $("listaLejos").innerHTML = resto.map(function (o) { return tarjeta(o.p, o.d, false); }).join("") ||
-      '<p class="empty">No hay más promos activas hoy' + (catSel !== "Todo" ? " en esta categoría" : "") + ".</p>";
+      '<p class="empty">No hay más promos activas hoy' + (filtro !== "todas" ? " con este filtro" : "") + ".</p>";
     $("secTerminadas").classList.toggle("hidden", !term.length);
     $("listaTerminadas").innerHTML = term.map(function (o) { return tarjeta(o.p, o.d, false); }).join("");
     clearInterval(listaId); listaId = setInterval(verLista, 30000);
@@ -448,7 +453,7 @@
 
   $("cats").addEventListener("click", function (e) {
     var b = e.target.closest("[data-cat]"); if (!b) return;
-    catSel = b.dataset.cat; verLista();
+    filtro = b.dataset.cat; verLista();
   });
   $("ubicPill").addEventListener("click", activarTodo);
   $("btnActivar").addEventListener("click", activarTodo);

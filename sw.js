@@ -1,5 +1,5 @@
 // Service worker de ProxiPromo: red primero, caché como respaldo (funciona sin conexión).
-var CACHE = "proxipromo-v4";
+var CACHE = "proxipromo-v5";
 var ARCHIVOS = [
   "./", "index.html", "mensaje.html", "ficha.html",
   "styles.css", "portal.css", "config.js", "app.js", "portal.js",

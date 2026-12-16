@@ -28,35 +28,35 @@
         <div class="home-hero">
           <div class="home-logo">P</div>
           <h1>ProxiPromo</h1>
-          <p class="home-sub">Pasa cerca, recibe la promo, ahorra.</p>
-          <div class="home-floating" aria-hidden="true"><span>☕</span><span>🍔</span><span>🍕</span><span>🧁</span></div>
+          <p class="home-sub">Las promos de las cafeterías de Loja, justo cuando pasas cerca.</p>
+          <div class="home-floating" aria-hidden="true"><span>☕</span><span>🥐</span><span>🍰</span><span>🥤</span></div>
         </div>
         <div class="home-body">
           <a class="entry entry-main" href="#promos">
-            <span class="entry-emoji">🔥</span>
-            <span><strong>Ver promos cerca de mí</strong><small>Gratis · te avisamos cuando pases junto a un local</small></span>
+            <span class="entry-emoji">☕</span>
+            <span><strong>Ver promos de cafeterías</strong><small>Gratis · te avisamos cuando pases junto a una cafetería</small></span>
             <span class="entry-arrow">›</span>
           </a>
           <a class="entry" href="#negocio">
             <span class="entry-emoji">🏪</span>
-            <span><strong>Soy negocio</strong><small>Suscríbete y avisa a quienes pasan cerca</small></span>
+            <span><strong>Tengo una cafetería</strong><small>Suscríbete y avisa a quienes pasan cerca</small></span>
             <span class="entry-arrow">›</span>
           </a>
           <ol class="how">
             <li><span>📍</span>Activa tu ubicación</li>
-            <li><span>🔔</span>Pasa cerca de un local</li>
+            <li><span>🔔</span>Pasa cerca de una cafetería</li>
             <li><span>🎟️</span>Muestra tu código en caja</li>
           </ol>
           <button id="btnInstalar" class="btn btn-secondary hidden">📲 Instalar app</button>
           <p id="iosHint" class="home-hint hidden">Para instalarla en iPhone: toca Compartir → "Agregar a inicio".</p>
-          <p class="proto-note">Versión de prueba · Loja. Locales y precios de ejemplo. No se cobra nada.</p>
+          <p class="proto-note">Versión de prueba · Loja. Cafeterías y precios de ejemplo. No se cobra nada.</p>
         </div>
       </div>
     </section>
 
     <!-- NEGOCIO · PLANES -->
     <section class="screen" id="v-negocio">
-      <header class="plain-header"><a class="back" href="#inicio" aria-label="Volver">←</a><strong>Planes para negocios</strong></header>
+      <header class="plain-header"><a class="back" href="#inicio" aria-label="Volver">←</a><strong>Planes para cafeterías</strong></header>
       <div class="scroll">
         <p class="lead">Cuando alguien pasa dentro del radio de tu plan, le llega tu promoción al celular.</p>
         <p class="tag-example">Precios de ejemplo · mensuales en USD</p>
@@ -72,7 +72,7 @@
         <div class="warn">⚠️ <strong>Prototipo: no se cobra nada.</strong> No ingreses datos reales de tarjeta.</div>
         <div id="pagoResumen" class="summary"></div>
         <form id="formPago" class="form">
-          <label>Nombre del negocio
+          <label>Nombre de la cafetería
             <input id="pagoNegocio" required maxlength="40" placeholder="Ej.: Café de la Esquina">
           </label>
           <fieldset>
@@ -104,7 +104,7 @@
         <div id="panelLimite" class="limit"></div>
 
         <div class="form">
-          <h2>Ubicación de tu local</h2>
+          <h2>Ubicación de tu cafetería</h2>
           <p class="hint">Toca el mapa para ubicar tu local o usa el GPS del celular. El círculo es el radio en el que se avisa a las personas que pasan.</p>
           <svg id="mapaNegocio" class="mapa" aria-label="Mapa de tu local"></svg>
           <button type="button" id="btnUbicarGPS" class="btn btn-secondary">📡 Usar mi ubicación actual (GPS)</button>
@@ -116,19 +116,11 @@
           <label>Día de la promoción
             <input id="pFecha" type="date" required>
           </label>
-          <label>Nombre del local
+          <label>Nombre de la cafetería
             <input id="pLocal" required maxlength="40">
           </label>
-          <label>Tipo de local
-            <select id="pTipo">
-              <option value="Cafetería">☕ Cafetería</option>
-              <option value="Comida rápida">🍔 Comida rápida</option>
-              <option value="Postres">🧁 Postres</option>
-              <option value="Otro">🛍️ Otro</option>
-            </select>
-          </label>
           <label>Oferta
-            <textarea id="pOferta" required maxlength="140" rows="3" placeholder="Ej.: 2x1 en capuchinos"></textarea>
+            <textarea id="pOferta" required maxlength="140" rows="3" placeholder="Ej.: 2x1 en capuchinos, café + postre a $2"></textarea>
           </label>
           <button type="button" id="btnIA" class="btn btn-ia hidden">✨ Ayúdame con IA</button>
           <p id="iaNota" class="hint hidden">Sugerencia de ejemplo (IA simulada). Revísala antes de publicar.</p>
@@ -164,14 +156,14 @@
           <span class="promos-brand">ProxiPromo</span>
           <button id="btnNotif" class="bell" aria-label="Avisos">🔔</button>
         </div>
-        <h1>Promos cerca de ti</h1>
+        <h1>Cafeterías con promo cerca de ti</h1>
         <button id="ubicPill" class="ubic-pill">📍 Activar ubicación</button>
       </header>
-      <div class="cats" id="cats" role="group" aria-label="Categorías"></div>
+      <div class="cats" id="cats" role="group" aria-label="Filtros"></div>
       <div class="scroll list-bg" id="promosScroll">
         <div id="activarCard" class="activar hidden">
           <div class="activar-emoji">📍🔔</div>
-          <strong>Te avisamos cuando pases cerca de una promo</strong>
+          <strong>Te avisamos cuando pases cerca de una cafetería con promo</strong>
           <p>Activa tu ubicación y los avisos. Solo se usa mientras tienes la app abierta.</p>
           <button id="btnActivar" class="btn btn-primary btn-big">Activar ubicación y avisos</button>
         </div>

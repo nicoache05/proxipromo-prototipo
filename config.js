@@ -27,7 +27,7 @@ window.PROXI_MAPA = {
   referencia: "Parque Central (ref.)"
 };
 
-// PLANES PARA NEGOCIOS · PRECIOS DE EJEMPLO (no son precios reales)
+// PLANES PARA CAFETERÍAS · PRECIOS DE EJEMPLO (no son precios reales)
 // Referencia: un café en Loja gasta menos de 200 USD/mes en publicidad.
 window.PROXI_PLANES = {
   basico: {
@@ -48,13 +48,13 @@ window.PROXI_PLANES = {
   }
 };
 
-// LOCALES DE EJEMPLO (ficticios o genéricos). Su promo se muestra todos los días.
+// CAFETERÍAS DE EJEMPLO (ficticias o genéricas). Segmento: solo cafeterías. Su promo se muestra todos los días.
 // plan = radio de aviso · x, y = metros desde el punto de referencia.
 window.PROXI_EJEMPLOS = [
-  { id: "ej1", emoji: "☕", local: "Café de la Esquina",     tipo: "Cafetería",     plan: "basico",  x: -120, y:   80, oferta: "Café americano + pan de yuca a $1,50",   inicio: "07:00", fin: "10:00", codigo: "PROXI-1203" },
-  { id: "ej2", emoji: "☕", local: "El Café de la Casa",     tipo: "Cafetería",     plan: "medio",   x:   60, y:   40, oferta: "2x1 en capuchinos",                      inicio: "15:00", fin: "18:00", codigo: "PROXI-4821" },
-  { id: "ej3", emoji: "🍔", local: "Burger Express Centro",  tipo: "Comida rápida", plan: "premium", x:  200, y: -150, oferta: "Combo hamburguesa + papas a $3,99",      inicio: "11:00", fin: "14:00", codigo: "PROXI-3376" },
-  { id: "ej4", emoji: "🍕", local: "Pizzería del Parque",    tipo: "Comida rápida", plan: "medio",   x: -180, y: -160, oferta: "Porción de pizza + gaseosa a $2,50",     inicio: "17:00", fin: "21:00", codigo: "PROXI-5590" },
-  { id: "ej5", emoji: "🍟", local: "Salchipapas del Barrio", tipo: "Comida rápida", plan: "basico",  x:   90, y:  210, oferta: "20% de descuento en salchipapa mediana", inicio: "19:00", fin: "23:00", codigo: "PROXI-7714" }
+  { id: "ej1", emoji: "☕", local: "Café de la Esquina", tipo: "Cafetería", plan: "basico",  x: -120, y:   80, oferta: "Café americano + pan de yuca a $1,50",    inicio: "07:00", fin: "10:00", codigo: "PROXI-1203" },
+  { id: "ej2", emoji: "☕", local: "El Café de la Casa", tipo: "Cafetería", plan: "medio",   x:   60, y:   40, oferta: "2x1 en capuchinos",                       inicio: "15:00", fin: "18:00", codigo: "PROXI-4821" },
+  { id: "ej3", emoji: "🥐", local: "Cafetería Central",  tipo: "Cafetería", plan: "premium", x:  200, y: -150, oferta: "Capuchino + croissant a $2,99",           inicio: "11:00", fin: "14:00", codigo: "PROXI-3376" },
+  { id: "ej4", emoji: "🍰", local: "Café del Parque",    tipo: "Cafetería", plan: "medio",   x: -180, y: -160, oferta: "Porción de torta + café pasado a $2,50", inicio: "17:00", fin: "21:00", codigo: "PROXI-5590" },
+  { id: "ej5", emoji: "🥤", local: "Rincón del Frappé",  tipo: "Cafetería", plan: "basico",  x:   90, y:  210, oferta: "20% de descuento en frappés",            inicio: "19:00", fin: "23:00", codigo: "PROXI-7714" }
 ];
 
