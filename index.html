@@ -5,110 +5,177 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#075e54">
   <title>ProxiPromo · Prototipo</title>
+  <script>
+    // Enlaces antiguos del modo observador / capturas → flujo del mensaje de las 9 a. m.
+    if (/[?&](observador|pantalla)=/.test(location.search)) location.replace("mensaje.html" + location.search);
+  </script>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-512.png">
+  <link rel="apple-touch-icon" href="icons/icon-512.png">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="portal.css">
 </head>
 <body>
   <div class="phone">
-    <!-- Barra de estado simulada -->
     <div class="status-bar">
-      <span id="statusTime">9:00</span>
+      <span id="statusTime"></span>
       <span class="status-icons">📶 🔋</span>
     </div>
 
-    <!-- PANTALLA 1 · Chat estilo WhatsApp -->
-    <section class="screen active" id="screen-chat" aria-label="Chat de ProxiPromo">
-      <header class="chat-header">
-        <div class="avatar" aria-hidden="true">P</div>
-        <div class="chat-title">
-          <strong>ProxiPromo</strong>
-          <small>Ofertas del día en Loja</small>
-        </div>
-      </header>
-
-      <div class="chat-body">
-        <div class="day-pill">HOY</div>
-
-        <div class="bubble" data-track="burbuja-mensaje">
-          <p class="bubble-hello">¡Buenos días! ☀️ Tu oferta de hoy:</p>
-          <p class="bubble-local" data-track="nombre-local">📍 <strong data-cfg="local"></strong>, <span data-cfg="ciudad"></span></p>
-          <p class="bubble-offer" data-track="texto-oferta">☕ <strong data-cfg="oferta"></strong></p>
-          <p class="example-tag" data-cfg-show="esEjemplo">Oferta de ejemplo</p>
-          <p class="bubble-hours" data-track="horario">🕒 Válido hoy de <span data-cfg="horaInicio"></span> a <span data-cfg="horaFin"></span></p>
-          <p class="bubble-note">Solo hoy. Toca el botón para ver tu código y muéstralo en caja.</p>
-          <span class="bubble-time" data-cfg="horaMensaje"></span>
-          <button class="btn btn-primary" id="btnVerCodigo" data-track="boton-ver-mi-codigo">Ver mi código</button>
-        </div>
-      </div>
-
-      <div class="chat-input" aria-hidden="true">
-        <span>Mensaje</span>
+    <!-- INICIO -->
+    <section class="screen" id="v-inicio">
+      <div class="home">
+        <div class="home-logo">P</div>
+        <h1>ProxiPromo</h1>
+        <p class="home-sub">Ofertas del día en Loja, cerca de ti.</p>
+        <a class="entry" href="#estudiante">
+          <span class="entry-emoji">🎓</span>
+          <span><strong>Soy estudiante</strong><small>Ver promociones de hoy cerca de mí</small></span>
+        </a>
+        <a class="entry" href="#negocio">
+          <span class="entry-emoji">🏪</span>
+          <span><strong>Soy negocio</strong><small>Publicar promociones y ver planes</small></span>
+        </a>
+        <a class="home-link" href="mensaje.html">Ver el mensaje de las 9 a. m. (demo)</a>
+        <button id="btnInstalar" class="btn btn-secondary hidden">📲 Instalar app</button>
+        <p id="iosHint" class="home-hint hidden">Para instalarla en iPhone: toca Compartir → "Agregar a inicio".</p>
+        <p class="proto-note">Prototipo académico · UIDE Loja. Datos y precios de ejemplo. No se cobra nada.</p>
       </div>
     </section>
 
-    <!-- PANTALLA 2 · Código -->
-    <section class="screen" id="screen-code" aria-label="Tu código">
-      <header class="plain-header">
-        <button class="back" id="btnVolverChat" data-track="boton-volver-al-chat" aria-label="Volver al chat">←</button>
-        <strong>Tu código</strong>
-      </header>
+    <!-- NEGOCIO · PLANES -->
+    <section class="screen" id="v-negocio">
+      <header class="plain-header"><a class="back" href="#inicio" aria-label="Volver">←</a><strong>Planes para negocios</strong></header>
+      <div class="scroll">
+        <p class="lead">Elige un plan para publicar tus promociones del día.</p>
+        <p class="tag-example">Precios de ejemplo · mensuales en USD</p>
+        <div id="planes" class="plans"></div>
+        <a id="irPanel" class="btn btn-secondary hidden" href="#panel">Ya tengo plan: ir a mi panel</a>
+      </div>
+    </section>
 
+    <!-- NEGOCIO · PAGO SIMULADO -->
+    <section class="screen" id="v-pago">
+      <header class="plain-header"><a class="back" href="#negocio" aria-label="Volver">←</a><strong>Suscripción</strong></header>
+      <div class="scroll">
+        <div class="warn">⚠️ <strong>Prototipo: no se cobra nada.</strong> No ingreses datos reales de tarjeta.</div>
+        <div id="pagoResumen" class="summary"></div>
+        <form id="formPago" class="form">
+          <label>Nombre del negocio
+            <input id="pagoNegocio" required maxlength="40" placeholder="Ej.: Café de la Esquina">
+          </label>
+          <fieldset>
+            <legend>Método de pago (simulado)</legend>
+            <label class="radio"><input type="radio" name="metodo" value="Tarjeta (simulada)" checked> Tarjeta (simulada, sin datos)</label>
+            <label class="radio"><input type="radio" name="metodo" value="Transferencia (simulada)"> Transferencia (simulada)</label>
+          </fieldset>
+          <button class="btn btn-primary btn-big" type="submit">Confirmar suscripción (simulada)</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- NEGOCIO · CONFIRMACIÓN -->
+    <section class="screen" id="v-confirmado">
+      <div class="done-wrap">
+        <div class="check" aria-hidden="true">✓</div>
+        <h1>¡Suscripción activa!</h1>
+        <p id="confTexto"></p>
+        <p class="done-thanks">Pago simulado: no se cobró nada.</p>
+        <a class="btn btn-primary" href="#panel">Ir a mi panel</a>
+      </div>
+    </section>
+
+    <!-- NEGOCIO · PANEL -->
+    <section class="screen" id="v-panel">
+      <header class="plain-header"><a class="back" href="#inicio" aria-label="Volver">←</a><strong>Mi panel</strong></header>
+      <div class="scroll">
+        <div id="panelPlan" class="summary"></div>
+        <div id="panelLimite" class="limit"></div>
+
+        <form id="formPromo" class="form">
+          <h2>Crear promoción de hoy</h2>
+          <label>Nombre del local
+            <input id="pLocal" required maxlength="40">
+          </label>
+          <label>Oferta
+            <textarea id="pOferta" required maxlength="140" rows="3" placeholder="Ej.: 2x1 en capuchinos"></textarea>
+          </label>
+          <button type="button" id="btnIA" class="btn btn-ia hidden">✨ Ayúdame con IA</button>
+          <p id="iaNota" class="hint hidden">Sugerencia de ejemplo (IA simulada). Revísala antes de publicar.</p>
+          <p id="iaBloqueo" class="hint hidden">El asistente de IA está en los planes Medio y Premium.</p>
+          <div class="row">
+            <label>Válido desde <input id="pInicio" type="time" required value="15:00"></label>
+            <label>hasta <input id="pFin" type="time" required value="18:00"></label>
+          </div>
+          <label id="wrapProgramar" class="hidden">Publicar a las (programación)
+            <input id="pPublicar" type="time">
+          </label>
+          <p id="progBloqueo" class="hint hidden">Se publica al momento. La programación de horario está en Medio y Premium.</p>
+          <p id="promoError" class="error hidden"></p>
+          <button id="btnPublicar" class="btn btn-primary btn-big" type="submit">Publicar promoción</button>
+        </form>
+
+        <h2 class="mt">Mis promociones de hoy</h2>
+        <div id="misPromos"></div>
+
+        <p id="soporte" class="hint hidden">⭐ Soporte prioritario (simulado): respuesta en menos de 2 horas.</p>
+        <div class="panel-foot">
+          <a href="#negocio">Cambiar de plan</a>
+          <button id="btnReset" class="linklike">Borrar datos de prueba</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ESTUDIANTE · LISTA -->
+    <section class="screen" id="v-estudiante">
+      <header class="plain-header"><a class="back" href="#inicio" aria-label="Volver">←</a><strong>Promociones de hoy</strong></header>
+      <div class="filters" role="group" aria-label="Distancia">
+        <span>Hasta</span>
+        <button class="chip" data-radio="30">30 m</button>
+        <button class="chip" data-radio="100">100 m</button>
+        <button class="chip" data-radio="300">300 m</button>
+      </div>
+      <div class="scroll list-bg">
+        <div id="lista"></div>
+        <p class="proto-note">Las marcadas como "Ejemplo" son locales ficticios o genéricos.</p>
+      </div>
+    </section>
+
+    <!-- ESTUDIANTE · CÓDIGO -->
+    <section class="screen" id="v-codigo">
+      <header class="plain-header"><a class="back" href="#estudiante" aria-label="Volver">←</a><strong>Tu código</strong></header>
       <div class="code-wrap">
-        <p class="code-local"><strong data-cfg="local"></strong></p>
-        <p class="code-offer" data-cfg="oferta"></p>
-
-        <div class="code-box" data-track="codigo">
-          <span class="code-label">Muéstralo en caja</span>
-          <span class="code-value" data-cfg="codigo"></span>
+        <p class="code-local"><strong id="cLocal"></strong></p>
+        <p class="code-offer" id="cOferta"></p>
+        <div class="code-box" id="cBox">
+          <span class="code-label" id="cLabel">Muéstralo en caja</span>
+          <span class="code-value" id="cCodigo"></span>
         </div>
-
-        <div class="timer" data-track="contador">
-          <span class="timer-label" id="timerLabel">Tiempo restante</span>
-          <span class="timer-value" id="timerValue">--:--:--</span>
-          <span class="timer-hours">Válido hoy de <span data-cfg="horaInicio"></span> a <span data-cfg="horaFin"></span></span>
+        <div class="timer">
+          <span class="timer-label" id="cTimerLabel">Tiempo restante</span>
+          <span class="timer-value" id="cTimer">--:--:--</span>
+          <span class="timer-hours" id="cHorario"></span>
         </div>
-
-        <button class="btn btn-primary btn-big" id="btnYaMostre" data-track="boton-ya-lo-mostre">Ya lo mostré en caja</button>
+        <button class="btn btn-primary btn-big" id="btnCanjee">Ya lo canjeé</button>
       </div>
     </section>
 
-    <!-- PANTALLA 3 · Canje confirmado -->
-    <section class="screen" id="screen-done" aria-label="Canje confirmado">
+    <!-- ESTUDIANTE · CANJEADO -->
+    <section class="screen" id="v-canjeado">
       <div class="done-wrap">
         <div class="check" aria-hidden="true">✓</div>
         <h1>Canje confirmado</h1>
-        <p><strong data-cfg="oferta"></strong></p>
-        <p data-cfg="local"></p>
-        <p class="done-code">Código <span data-cfg="codigo"></span></p>
-        <p class="done-thanks">¡Disfruta! Mañana a las 9 a. m. te llega una nueva oferta.</p>
-        <button class="btn btn-secondary" id="btnVolverInicio" data-track="boton-volver-al-chat-final">Volver al chat</button>
+        <p><strong id="kOferta"></strong></p>
+        <p id="kLocal"></p>
+        <p class="done-code">Código <span id="kCodigo"></span></p>
+        <a class="btn btn-secondary" href="#estudiante">Ver más promociones</a>
       </div>
     </section>
-  </div>
 
-  <!-- MODO OBSERVADOR (solo con ?observador=1) -->
-  <div id="observer" class="observer hidden" aria-hidden="true">
-    <button id="obsToggle" class="obs-toggle" title="Observador">•</button>
-    <div id="obsPanel" class="obs-panel hidden">
-      <h2>Modo observador</h2>
-      <label>Participante
-        <select id="obsParticipante">
-          <option>Participante 1</option>
-          <option>Participante 2</option>
-        </select>
-      </label>
-      <label class="obs-check"><input type="checkbox" id="obsCompanero"> Es compañero simulando el rol</label>
-      <button id="obsIniciar" class="btn btn-primary">Iniciar intento (reinicia en pantalla 1)</button>
-      <p id="obsEstado" class="obs-estado">Sin intento en curso.</p>
-      <div id="obsResumen" class="obs-resumen"></div>
-      <div class="obs-actions">
-        <button id="obsCsv" class="btn btn-secondary">Descargar CSV</button>
-        <button id="obsBorrar" class="btn btn-danger">Borrar datos</button>
-      </div>
-      <p class="obs-hint">Inicia el intento, cierra este panel (toca •) y entrega el celular.</p>
-    </div>
+    <div id="toast" class="toast hidden" role="status"></div>
   </div>
 
   <script src="config.js"></script>
-  <script src="app.js"></script>
+  <script src="portal.js"></script>
 </body>
 </html>

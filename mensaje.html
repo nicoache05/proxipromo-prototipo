@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#075e54">
+  <title>ProxiPromo · Mensaje de las 9 a. m.</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-512.png">
+  <link rel="apple-touch-icon" href="icons/icon-512.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="phone">
+    <!-- Barra de estado simulada -->
+    <div class="status-bar">
+      <span id="statusTime">9:00</span>
+      <span class="status-icons">📶 🔋</span>
+    </div>
+
+    <!-- PANTALLA 1 · Chat estilo WhatsApp -->
+    <section class="screen active" id="screen-chat" aria-label="Chat de ProxiPromo">
+      <header class="chat-header">
+        <div class="avatar" aria-hidden="true">P</div>
+        <div class="chat-title">
+          <strong>ProxiPromo</strong>
+          <small>Ofertas del día en Loja</small>
+        </div>
+      </header>
+
+      <div class="chat-body">
+        <div class="day-pill">HOY</div>
+
+        <div class="bubble" data-track="burbuja-mensaje">
+          <p class="bubble-hello">¡Buenos días! ☀️ Tu oferta de hoy:</p>
+          <p class="bubble-local" data-track="nombre-local">📍 <strong data-cfg="local"></strong>, <span data-cfg="ciudad"></span></p>
+          <p class="bubble-offer" data-track="texto-oferta">☕ <strong data-cfg="oferta"></strong></p>
+          <p class="example-tag" data-cfg-show="esEjemplo">Oferta de ejemplo</p>
+          <p class="bubble-hours" data-track="horario">🕒 Válido hoy de <span data-cfg="horaInicio"></span> a <span data-cfg="horaFin"></span></p>
+          <p class="bubble-note">Solo hoy. Toca el botón para ver tu código y muéstralo en caja.</p>
+          <span class="bubble-time" data-cfg="horaMensaje"></span>
+          <button class="btn btn-primary" id="btnVerCodigo" data-track="boton-ver-mi-codigo">Ver mi código</button>
+        </div>
+      </div>
+
+      <div class="chat-input" aria-hidden="true">
+        <span>Mensaje</span>
+      </div>
+    </section>
+
+    <!-- PANTALLA 2 · Código -->
+    <section class="screen" id="screen-code" aria-label="Tu código">
+      <header class="plain-header">
+        <button class="back" id="btnVolverChat" data-track="boton-volver-al-chat" aria-label="Volver al chat">←</button>
+        <strong>Tu código</strong>
+      </header>
+
+      <div class="code-wrap">
+        <p class="code-local"><strong data-cfg="local"></strong></p>
+        <p class="code-offer" data-cfg="oferta"></p>
+
+        <div class="code-box" data-track="codigo">
+          <span class="code-label">Muéstralo en caja</span>
+          <span class="code-value" data-cfg="codigo"></span>
+        </div>
+
+        <div class="timer" data-track="contador">
+          <span class="timer-label" id="timerLabel">Tiempo restante</span>
+          <span class="timer-value" id="timerValue">--:--:--</span>
+          <span class="timer-hours">Válido hoy de <span data-cfg="horaInicio"></span> a <span data-cfg="horaFin"></span></span>
+        </div>
+
+        <button class="btn btn-primary btn-big" id="btnYaMostre" data-track="boton-ya-lo-mostre">Ya lo mostré en caja</button>
+      </div>
+    </section>
+
+    <!-- PANTALLA 3 · Canje confirmado -->
+    <section class="screen" id="screen-done" aria-label="Canje confirmado">
+      <div class="done-wrap">
+        <div class="check" aria-hidden="true">✓</div>
+        <h1>Canje confirmado</h1>
+        <p><strong data-cfg="oferta"></strong></p>
+        <p data-cfg="local"></p>
+        <p class="done-code">Código <span data-cfg="codigo"></span></p>
+        <p class="done-thanks">¡Disfruta! Mañana a las 9 a. m. te llega una nueva oferta.</p>
+        <button class="btn btn-secondary" id="btnVolverInicio" data-track="boton-volver-al-chat-final">Volver al chat</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODO OBSERVADOR (solo con ?observador=1) -->
+  <div id="observer" class="observer hidden" aria-hidden="true">
+    <button id="obsToggle" class="obs-toggle" title="Observador">•</button>
+    <div id="obsPanel" class="obs-panel hidden">
+      <h2>Modo observador</h2>
+      <label>Participante
+        <select id="obsParticipante">
+          <option>Participante 1</option>
+          <option>Participante 2</option>
+        </select>
+      </label>
+      <label class="obs-check"><input type="checkbox" id="obsCompanero"> Es compañero simulando el rol</label>
+      <button id="obsIniciar" class="btn btn-primary">Iniciar intento (reinicia en pantalla 1)</button>
+      <p id="obsEstado" class="obs-estado">Sin intento en curso.</p>
+      <div id="obsResumen" class="obs-resumen"></div>
+      <div class="obs-actions">
+        <button id="obsCsv" class="btn btn-secondary">Descargar CSV</button>
+        <button id="obsBorrar" class="btn btn-danger">Borrar datos</button>
+      </div>
+      <p class="obs-hint">Inicia el intento, cierra este panel (toca •) y entrega el celular.</p>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>

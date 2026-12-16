@@ -6,7 +6,7 @@
 
 ## Antes de empezar (observador)
 
-1. En el celular de la prueba, abrir: `https://nicoache05.github.io/proxipromo-prototipo/?observador=1`
+1. En el celular de la prueba, abrir: `https://nicoache05.github.io/proxipromo-prototipo/mensaje.html?observador=1`
 2. Tocar el punto (•) abajo a la derecha → elegir **Participante 1** (o 2) → marcar si es **compañero simulando el rol** → **Iniciar intento**.
 3. Volver a tocar (•) para cerrar el panel. La pantalla queda en el chat.
 4. Entregar el celular al participante.
