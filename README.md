@@ -11,33 +11,53 @@ ProxiPromo envía cada día a las 9 a. m. un mensaje (estilo WhatsApp) con **una
 - **Cliente:** jóvenes de 18 a 30 años en Loja que van a cafeterías y comida rápida.
 - **Problema:** no se enteran de las ofertas del día y, cuando ven una promo, no saben si sigue vigente ni cómo canjearla.
 
-## Qué incluye
+## Cómo funciona
+
+- **Usuarios: estudiantes** → usan la app **gratis**.
+- **Clientes: negocios** → pagan una **suscripción mensual**.
+- **Notificación por cercanía:** cuando un estudiante entra en el **radio del plan** del local (30, 100 o 300 m), le llega la notificación con la promo. Al tocarla ve su código para mostrar en caja.
 
 **Pantalla de inicio** con dos entradas: **Soy estudiante** y **Soy negocio**.
 
-### Soy negocio
+### Soy negocio (cliente que paga)
 - **3 planes** en tarjetas comparables (precios **de ejemplo**, mensuales en USD; referencia: un café en Loja gasta menos de 200 USD/mes en publicidad):
 
 | | Básico | Medio (Recomendado) | Premium |
 |---|---|---|---|
 | Precio de ejemplo | $15/mes | $35/mes | $69/mes |
-| Promociones al día | 1 | 3 | hasta 10 |
-| Alcance | 30 m | 100 m | 300 m |
+| Promociones por semana | 1 | 3 | 5 |
+| Radio de aviso a estudiantes | 30 m | 100 m | 300 m |
 | Asistente de IA para redactar | — | ✓ | ✓ |
 | Programación de horario | — | ✓ | ✓ |
-| Estadísticas de vistas y canjes | — | — | ✓ |
+| Estadísticas de avisos, vistas y canjes | — | — | ✓ |
 | Aparición destacada en la lista | — | — | ✓ |
 | Soporte prioritario | — | — | ✓ |
 
-- **Suscribirme** abre un **pago simulado**: aviso visible *"Prototipo: no se cobra nada"*. No pide datos de tarjeta; solo el nombre del negocio y un método simulado. Luego muestra una confirmación.
-- **Panel del negocio** para crear la promo del día: nombre del local, oferta, horario de validez. El botón **"Ayúdame con IA"** (simulado, con texto sugerido de ejemplo) solo aparece en Medio y Premium. El panel **respeta el límite de promos al día** del plan.
+- **Suscribirme** abre un **pago simulado** con el aviso visible *"Prototipo: no se cobra nada"*. No pide datos de tarjeta, solo el nombre del negocio y un método simulado. Después muestra una confirmación.
+- **Panel del negocio:**
+  - **Ubicación del local:** se toca el mapa o se usa **"Usar mi ubicación actual (GPS)"**. El círculo muestra el radio de aviso del plan.
+  - **Crear promoción:** día (de esta semana en adelante), nombre del local, oferta y horario de validez.
+  - El botón **"Ayúdame con IA"** (simulado, con texto sugerido de ejemplo) solo aparece en Medio y Premium.
+  - El panel **respeta el límite semanal** del plan (semana de lunes a domingo).
 
-### Soy estudiante
-- **Lista de promociones del día** con local, oferta, horario ("Válido hoy de 15:00 a 18:00"), distancia y estado: **Vigente**, **Más tarde** o **Caducada**. Las caducadas salen en gris, tachadas y al final, y no se pueden abrir.
-- **Filtro por distancia:** 30, 100 o 300 m.
-- Al tocar una promo: **código grande** con "Muéstralo en caja", **contador del tiempo restante** y botón **Ya lo canjeé**.
-- Las promos creadas en el panel del negocio **aparecen aquí** (se guardan en `localStorage` del dispositivo). Para la demo, la distancia al estudiante se simula dentro del alcance del plan.
-- Incluye **5 locales de ejemplo** ficticios o genéricos (cafeterías y comida rápida), marcados como "Ejemplo". Los horarios son distintos, así que a cualquier hora habrá promos vigentes y caducadas.
+### Soy estudiante (usuario gratis)
+- **Mapa** con tu ubicación, los locales y el **radio de aviso** de cada uno (según el plan que paga el local).
+- **Dos formas de ubicarte:**
+  - **🚶 Simulador:** toca el mapa para moverte o pulsa **Caminar** para recorrer los locales. Al entrar en un radio aparece la notificación y la caminata se pausa.
+  - **📡 GPS real:** usa la ubicación del celular (pide permiso).
+- **🔔 Activar avisos:** además del aviso dentro de la app, envía la **notificación del sistema** del celular. Al tocarla se abre el código.
+- **Cerca de ti ahora:** las promos de los locales en cuyo radio estás (o que ya te avisaron hoy). **Otras promos de hoy:** muestra cuántos metros faltan para recibir el aviso.
+- Cada promo muestra local, oferta, horario ("Válido hoy de 15:00 a 18:00"), distancia y estado: **Vigente**, **Más tarde** o **Caducada**. Las caducadas salen en gris, tachadas y al final; no avisan y no se pueden abrir.
+- **Código grande** con "Muéstralo en caja", **contador del tiempo restante** y botón **Ya lo canjeé**.
+- Las promos creadas en el panel del negocio **aparecen aquí** y avisan igual (se guardan en `localStorage` del dispositivo).
+- Incluye **5 locales de ejemplo** ficticios o genéricos alrededor del Parque Central, marcados como "Ejemplo", con planes y horarios distintos.
+
+### Probar con GPS real (en la calle)
+1. En **Soy negocio**, suscríbete (pago simulado) y, **parado en el lugar del "local"**, toca **"Usar mi ubicación actual (GPS)"**. Crea una promo para hoy.
+2. En el mismo celular, ve a **Soy estudiante → 📡 GPS real** y **🔔 Activar avisos**.
+3. Aléjate más que el radio del plan y vuelve caminando: al entrar al radio llega la notificación.
+
+> **Limitación del prototipo:** al ser una web/PWA sin servidor, la ubicación solo se revisa **mientras la app está abierta** (pantalla encendida). Una app real necesitaría ubicación en segundo plano y un servidor de notificaciones. El GPS del celular puede tener un error de ±10–30 m, más bajo techo.
 
 ### Mensaje de las 9 a. m. (flujo original)
 Sigue igual en [`mensaje.html`](mensaje.html): chat con la oferta → código PROXI-4821 → "Canje confirmado". También se abre desde el inicio con "Ver el mensaje de las 9 a. m. (demo)".
@@ -61,8 +81,9 @@ El guion está en [GUION_PRUEBA.md](GUION_PRUEBA.md) y la ficha de una página e
 
 Todo está en **un solo archivo**: [`config.js`](config.js).
 - `PROXI_CONFIG`: la oferta del mensaje de las 9 a. m.
-- `PROXI_PLANES`: precios de ejemplo, límites, alcance y beneficios de cada plan.
-- `PROXI_EJEMPLOS`: los locales y promociones de ejemplo.
+- `PROXI_PLANES`: precios de ejemplo, promos por semana, radio de aviso y beneficios de cada plan.
+- `PROXI_EJEMPLOS`: los locales de ejemplo (plan, posición en metros y promo).
+- `PROXI_MAPA` y `PROXI_RUTA`: punto de referencia del mapa y recorrido del simulador.
 
 ## Modo observador (prueba con participantes)
 
@@ -78,7 +99,7 @@ En `mensaje.html` el reloj arranca en **9:00** (coincide con "Son las 9 a. m.").
 
 ## Borrar datos de prueba
 
-En el panel del negocio: **Borrar datos de prueba**. Borra la suscripción, las promos y los canjes guardados en ese dispositivo.
+En el panel del negocio: **Borrar datos de prueba**. Borra la suscripción, las promos, los avisos y los canjes guardados en ese dispositivo. En la pantalla del estudiante, **Reiniciar avisos** permite volver a recibir los avisos del día.
 
 ## Cómo correrlo en tu computadora
 

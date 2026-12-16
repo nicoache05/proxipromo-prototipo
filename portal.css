@@ -122,3 +122,40 @@ h2 { font-size: 17px; }
   position: absolute; left: 16px; right: 16px; bottom: 24px; z-index: 50;
   background: #1f2c34; color: #fff; padding: 12px 14px; border-radius: 12px; font-size: 14px; text-align: center;
 }
+
+/* Mapa de cercanía */
+.map-card { background: #fff; border-radius: 14px; padding: 10px; box-shadow: 0 1px 2px rgba(0,0,0,.12); display: flex; flex-direction: column; gap: 8px; }
+.mapa { width: 100%; aspect-ratio: 800 / 660; background: #f4f1ea; border-radius: 10px; touch-action: manipulation; cursor: crosshair; display: block; }
+.mapa .calle { stroke: #fff; stroke-width: 14; }
+.mapa .grid { stroke: #e6e0d4; stroke-width: 2; }
+.mapa .radio { stroke-width: 3; }
+.mapa .radio.basico { fill: rgba(18,140,126,.10); stroke: rgba(18,140,126,.6); }
+.mapa .radio.medio { fill: rgba(37,211,102,.10); stroke: rgba(37,211,102,.7); }
+.mapa .radio.premium { fill: rgba(242,183,5,.10); stroke: rgba(242,183,5,.8); }
+.mapa .radio.caducada { fill: rgba(0,0,0,.03); stroke: rgba(0,0,0,.15); stroke-dasharray: 8 8; }
+.mapa .pin { stroke: #fff; stroke-width: 4; }
+.mapa .lbl { font: 600 22px "Segoe UI", Roboto, Arial, sans-serif; fill: #1f2c34; paint-order: stroke; stroke: #fff; stroke-width: 6px; }
+.mapa .lbl.off { fill: #999; }
+.mapa .ref { font: 600 20px "Segoe UI", Roboto, Arial, sans-serif; fill: #6b8f71; }
+.mapa .yo { fill: #1a73e8; stroke: #fff; stroke-width: 6; }
+.mapa .yo-halo { fill: rgba(26,115,232,.18); }
+.sim-controls { display: flex; gap: 8px; }
+.sim-controls .btn { padding: 10px; font-size: 15px; }
+.chip-notif { margin-left: auto; }
+.chip-notif.on { background: #dcf8e6; border-color: #25d366; color: #0a7a35; }
+.promo.lejos { background: rgba(255,255,255,.6); box-shadow: none; border: 1px dashed #cfd6d8; }
+.promo-aviso { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+/* Notificación tipo celular */
+.notif {
+  position: absolute; top: 34px; left: 8px; right: 8px; z-index: 60;
+  display: flex; flex-direction: column; gap: 2px; text-align: left;
+  background: rgba(255,255,255,.98); color: var(--text); border: none; border-radius: 16px;
+  padding: 10px 14px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.28); font: inherit; cursor: pointer;
+  animation: bajar .35s ease-out;
+}
+.notif-app { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.notif-icon { width: 18px; height: 18px; border-radius: 5px; background: var(--wa-green); color: #fff; font-size: 12px; font-weight: 800; display: grid; place-items: center; }
+.notif strong { font-size: 15px; }
+.notif span#notifTexto { font-size: 14px; }
+@keyframes bajar { from { transform: translateY(-120%); opacity: 0; } to { transform: none; opacity: 1; } }

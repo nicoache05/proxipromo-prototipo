@@ -1,5 +1,5 @@
 // Service worker de ProxiPromo: red primero, caché como respaldo (funciona sin conexión).
-var CACHE = "proxipromo-v2";
+var CACHE = "proxipromo-v3";
 var ARCHIVOS = [
   "./", "index.html", "mensaje.html", "ficha.html",
   "styles.css", "portal.css", "config.js", "app.js", "portal.js",
@@ -29,4 +29,14 @@ self.addEventListener("fetch", function (e) {
       return caches.match(e.request, { ignoreSearch: true }).then(function (r) { return r || caches.match("index.html"); });
     })
   );
+});
+
+// Al tocar la notificación de cercanía, abre la app en el código de la promo.
+self.addEventListener("notificationclick", function (e) {
+  e.notification.close();
+  var url = new URL((e.notification.data && e.notification.data.url) || "index.html", self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (cs) {
+    for (var i = 0; i < cs.length; i++) { if ("focus" in cs[i]) { cs[i].navigate(url); return cs[i].focus(); } }
+    return self.clients.openWindow(url);
+  }));
 });

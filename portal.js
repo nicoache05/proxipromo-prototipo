@@ -1,7 +1,9 @@
 (function () {
   "use strict";
-  var PLANES = window.PROXI_PLANES, EJEMPLOS = window.PROXI_EJEMPLOS;
-  var K = { sub: "pp_suscripcion", promos: "pp_promos", canjes: "pp_canjes", stats: "pp_stats", radio: "pp_radio" };
+  // Modelo: los ESTUDIANTES usan la app gratis; los NEGOCIOS pagan un plan.
+  // Cuando el estudiante entra en el radio del plan de un local, le llega la promo.
+  var PLANES = window.PROXI_PLANES, EJEMPLOS = window.PROXI_EJEMPLOS, MAPA = window.PROXI_MAPA, RUTA = window.PROXI_RUTA;
+  var K = { sub: "pp_suscripcion", promos: "pp_promos", canjes: "pp_canjes", stats: "pp_stats", avisos: "pp_avisos", modo: "pp_modo" };
 
   // ---------- Utilidades ----------
   function $(id) { return document.getElementById(id); }
@@ -9,30 +11,50 @@
   function set(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function pad(n) { return String(n).padStart(2, "0"); }
-  function hoy() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function hoy() { return iso(new Date()); }
+  function lunesDe(fecha) { // fecha "YYYY-MM-DD" → lunes de esa semana
+    var p = fecha.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]);
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return iso(d);
+  }
+  function domingoDe(fecha) { var p = lunesDe(fecha).split("-"), d = new Date(+p[0], +p[1] - 1, +p[2] + 6); return iso(d); }
+  var DIAS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+  function diaTxt(fecha) {
+    if (fecha === hoy()) return "Hoy";
+    var p = fecha.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return DIAS[d.getDay()] + " " + d.getDate();
+  }
   function minsAhora() { var d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; }
   function mins(hhmm) { var p = hhmm.split(":"); return (+p[0]) * 60 + (+p[1]); }
   function fmt(ms) {
     var s = Math.max(0, Math.floor(ms / 1000));
     return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor((s % 3600) / 60)) + ":" + pad(s % 60);
   }
+  function metros(m) { return m < 1000 ? Math.round(m) + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km"; }
   function toast(msg) {
     var t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
-    clearTimeout(toast.id); toast.id = setTimeout(function () { t.classList.add("hidden"); }, 2600);
+    clearTimeout(toast.id); toast.id = setTimeout(function () { t.classList.add("hidden"); }, 2800);
   }
   function codigoNuevo() { return "PROXI-" + (1000 + Math.floor(Math.random() * 9000)); }
+
+  // Coordenadas: todo se maneja en metros desde el punto de referencia (x = este, y = norte).
+  var C = MAPA.centro, M_LAT = 110574, M_LNG = 111320 * Math.cos(C.lat * Math.PI / 180);
+  function aMetros(lat, lng) { return { x: (lng - C.lng) * M_LNG, y: (lat - C.lat) * M_LAT }; }
+  function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
 
   // ---------- Reloj ----------
   function reloj() { var d = new Date(); $("statusTime").textContent = d.getHours() + ":" + pad(d.getMinutes()); }
   reloj(); setInterval(reloj, 10000);
 
   // ---------- Datos ----------
-  function misPromosHoy() { return get(K.promos, []).filter(function (p) { return p.fecha === hoy(); }); }
-  function todasLasPromos() {
-    var ej = EJEMPLOS.map(function (e) { return Object.assign({ ejemplo: true }, e); });
-    return ej.concat(misPromosHoy());
+  function propias() { return get(K.promos, []); }
+  function promosDeHoy() {
+    var ej = EJEMPLOS.map(function (e) {
+      return Object.assign({ ejemplo: true, fecha: hoy(), alcance: PLANES[e.plan].alcance, destacado: !!PLANES[e.plan].destacado }, e);
+    });
+    return ej.concat(propias().filter(function (p) { return p.fecha === hoy(); }));
   }
-  function buscar(id) { return todasLasPromos().filter(function (p) { return p.id === id; })[0]; }
+  function buscar(id) { return promosDeHoy().filter(function (p) { return p.id === id; })[0]; }
   function estado(p) {
     var n = minsAhora();
     if (n < mins(p.inicio)) return "proxima";
@@ -40,24 +62,156 @@
     return "vigente";
   }
   function publicada(p) { return !p.publicar || minsAhora() >= mins(p.publicar); }
-  function canjeado(id) { return (get(K.canjes, {})[hoy()] || []).indexOf(id) >= 0; }
+  function delDia(k) { return (get(k, {})[hoy()] || []); }
+  function marcarDelDia(k, id) { var o = {}; o[hoy()] = delDia(k).concat(id); set(k, o); } // solo guarda el día de hoy
+  function canjeado(id) { return delDia(K.canjes).indexOf(id) >= 0; }
+  function avisado(id) { return delDia(K.avisos).indexOf(id) >= 0; }
   function sumarStat(id, campo) {
-    var s = get(K.stats, {}); s[id] = s[id] || { vistas: 0, canjes: 0 }; s[id][campo]++; set(K.stats, s);
+    var s = get(K.stats, {}); s[id] = s[id] || { avisos: 0, vistas: 0, canjes: 0 }; s[id][campo] = (s[id][campo] || 0) + 1; set(K.stats, s);
   }
   var ETQ = { vigente: "Vigente", proxima: "Más tarde", caducada: "Caducada" };
 
+  // ============================================================
+  //  MAPA (SVG en metros)
+  // ============================================================
+  var VW = 800, VH = 660;
+  function dibujarMapa(svg, o) {
+    // o: { centro:{x,y}, locales:[{x,y,alcance,plan,nombre,off}], yo:{x,y}|null }
+    var cx = o.centro.x, cy = o.centro.y;
+    svg.setAttribute("viewBox", (cx - VW / 2) + " " + (-cy - VH / 2) + " " + VW + " " + VH);
+    var h = [];
+    // cuadrícula de calles cada 100 m
+    var x0 = Math.floor((cx - VW / 2) / 100) * 100, y0 = Math.floor((-cy - VH / 2) / 100) * 100;
+    for (var gx = x0; gx <= cx + VW / 2; gx += 100) h.push('<line class="calle" x1="' + gx + '" y1="' + (-cy - VH) + '" x2="' + gx + '" y2="' + (-cy + VH) + '"/>');
+    for (var gy = y0; gy <= -cy + VH / 2; gy += 100) h.push('<line class="calle" x1="' + (cx - VW) + '" y1="' + gy + '" x2="' + (cx + VW) + '" y2="' + gy + '"/>');
+    h.push('<rect x="-40" y="-40" width="80" height="80" rx="8" fill="#cfe3c4"/><text class="ref" x="0" y="64" text-anchor="middle">' + esc(MAPA.referencia) + "</text>");
+    o.locales.forEach(function (l) {
+      h.push('<circle class="radio ' + (l.off ? "caducada" : l.plan) + '" cx="' + l.x + '" cy="' + (-l.y) + '" r="' + l.alcance + '"/>');
+    });
+    o.locales.forEach(function (l) {
+      h.push('<circle class="pin" cx="' + l.x + '" cy="' + (-l.y) + '" r="12" fill="' + (l.off ? "#aaa" : "#e53935") + '"/>' +
+        '<text class="lbl' + (l.off ? " off" : "") + '" x="' + l.x + '" y="' + (-l.y - 20) + '" text-anchor="middle">' + esc(l.nombre) + "</text>");
+    });
+    if (o.yo) {
+      h.push('<circle class="yo-halo" cx="' + o.yo.x + '" cy="' + (-o.yo.y) + '" r="' + Math.max(28, o.yo.precision || 0) + '"/>' +
+             '<circle class="yo" cx="' + o.yo.x + '" cy="' + (-o.yo.y) + '" r="14"/>');
+    }
+    svg.innerHTML = h.join("");
+  }
+  function puntoEnMapa(svg, ev) {
+    var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+    var p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    return { x: p.x, y: -p.y };
+  }
+
+  // ============================================================
+  //  UBICACIÓN DEL ESTUDIANTE: simulador o GPS real
+  // ============================================================
+  var yo = { x: RUTA[0][0], y: RUTA[0][1] }, modo = get(K.modo, "sim"), gpsWatch = null, gpsInfo = "";
+  var caminando = null, rutaPos = 0; // rutaPos = metros recorridos
+
+  function puntoRuta(d) {
+    for (var i = 1; i < RUTA.length; i++) {
+      var a = { x: RUTA[i - 1][0], y: RUTA[i - 1][1] }, b = { x: RUTA[i][0], y: RUTA[i][1] }, L = dist(a, b);
+      if (d <= L) return { x: a.x + (b.x - a.x) * d / L, y: a.y + (b.y - a.y) * d / L };
+      d -= L;
+    }
+    return null;
+  }
+  function caminar() {
+    if (caminando) { pararCaminata(); return; }
+    if (!puntoRuta(rutaPos + 1)) rutaPos = 0;
+    $("btnCaminar").textContent = "⏸ Pausar";
+    caminando = setInterval(function () {
+      rutaPos += 6; // ~30 m/s (acelerado para la demo)
+      var p = puntoRuta(rutaPos);
+      if (!p) { pararCaminata(); toast("Fin del recorrido. Toca el mapa o vuelve a caminar."); return; }
+      moverA(p);
+    }, 200);
+  }
+  function pararCaminata() { clearInterval(caminando); caminando = null; $("btnCaminar").textContent = "▶ Caminar"; }
+
+  function moverA(p) { yo = p; revisarCercania(); if (vistaActual === "estudiante") verLista(); }
+
+  function ponerModo(m) {
+    modo = m; set(K.modo, m); pararCaminata();
+    if (gpsWatch != null) { navigator.geolocation.clearWatch(gpsWatch); gpsWatch = null; }
+    if (m === "gps") {
+      if (!("geolocation" in navigator)) { gpsInfo = "Este navegador no permite usar la ubicación."; verLista(); return; }
+      gpsInfo = "Buscando tu ubicación… acepta el permiso de ubicación.";
+      gpsWatch = navigator.geolocation.watchPosition(function (pos) {
+        var p = aMetros(pos.coords.latitude, pos.coords.longitude);
+        p.precision = pos.coords.accuracy;
+        gpsInfo = "GPS activo · precisión ±" + Math.round(pos.coords.accuracy) + " m";
+        moverA(p);
+      }, function (err) {
+        gpsInfo = err.code === 1 ? "No diste permiso de ubicación. Actívalo en el navegador o usa el simulador." : "No se pudo obtener la ubicación (" + err.message + ").";
+        verLista();
+      }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+    }
+    verLista();
+  }
+
+  // ============================================================
+  //  NOTIFICACIÓN POR CERCANÍA
+  // ============================================================
+  function revisarCercania() {
+    promosDeHoy().forEach(function (p) {
+      if (!publicada(p) || estado(p) === "caducada" || avisado(p.id)) return;
+      var d = dist(yo, p);
+      if (d <= p.alcance) { marcarDelDia(K.avisos, p.id); sumarStat(p.id, "avisos"); notificar(p, d); }
+    });
+  }
+  var notifTimer = null, notifId = null;
+  function notificar(p, d) {
+    var st = estado(p);
+    var titulo = (p.destacado ? "⭐ " : "📍 ") + "Estás a " + metros(d) + " de " + p.local;
+    var texto = p.oferta + " · " + (st === "vigente" ? "Válido hoy de " + p.inicio + " a " + p.fin : "Hoy desde las " + p.inicio + " hasta las " + p.fin);
+    $("notifTitulo").textContent = titulo; $("notifTexto").textContent = texto;
+    notifId = p.id;
+    $("notif").classList.remove("hidden");
+    clearTimeout(notifTimer); notifTimer = setTimeout(function () { $("notif").classList.add("hidden"); }, 9000);
+    if (navigator.vibrate) navigator.vibrate([120, 80, 120]);
+    if (caminando) pararCaminata(); // pausa la caminata para que se vea el aviso
+    // Notificación del sistema (si se dio permiso)
+    if ("Notification" in window && Notification.permission === "granted" && navigator.serviceWorker) {
+      navigator.serviceWorker.ready.then(function (reg) {
+        reg.showNotification(titulo, { body: texto, icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: p.id, data: { url: "index.html#codigo/" + p.id } });
+      }).catch(function () {});
+    }
+  }
+  $("notif").addEventListener("click", function () {
+    $("notif").classList.add("hidden");
+    if (notifId) location.hash = "#codigo/" + notifId;
+  });
+
+  function estadoBotonNotif() {
+    var b = $("btnNotif");
+    if (!("Notification" in window)) { b.textContent = "🔔 Avisos en la app"; b.classList.add("on"); return; }
+    var ok = Notification.permission === "granted";
+    b.classList.toggle("on", ok);
+    b.textContent = ok ? "🔔 Avisos activos" : Notification.permission === "denied" ? "🔕 Avisos bloqueados" : "🔔 Activar avisos";
+  }
+  $("btnNotif").addEventListener("click", function () {
+    if (!("Notification" in window)) { toast("Este navegador solo muestra los avisos dentro de la app. En iPhone, instala la app primero."); return; }
+    if (Notification.permission === "denied") { toast("Los avisos están bloqueados. Actívalos en la configuración del navegador."); return; }
+    Notification.requestPermission().then(estadoBotonNotif);
+  });
+
   // ---------- Router por hash ----------
-  var timerId = null, listaId = null;
+  var timerId = null, listaId = null, vistaActual = "inicio";
   function ir() {
     var h = (location.hash || "#inicio").slice(1).split("/");
     var vista = h[0], arg = h[1];
     clearInterval(timerId); clearInterval(listaId);
     if (vista === "panel" && !get(K.sub)) { location.hash = "#negocio"; return; }
     var el = $("v-" + vista) ? vista : "inicio";
+    if (el !== "estudiante" && el !== "codigo" && el !== "canjeado") pararCaminata();
+    vistaActual = el;
     document.querySelectorAll(".screen").forEach(function (s) { s.classList.toggle("active", s.id === "v-" + el); });
-    var render = { negocio: verPlanes, pago: verPago, confirmado: verConfirmado, panel: verPanel, estudiante: verLista, codigo: verCodigo, canjeado: verCanjeado }[el];
+    var render = { negocio: verPlanes, pago: verPago, confirmado: verConfirmado, panel: verPanel, estudiante: entrarEstudiante, codigo: verCodigo, canjeado: verCanjeado }[el];
     if (render) render(arg);
-    var sc = document.querySelector("#v-" + el + " .scroll"); if (sc) sc.scrollTop = 0;
+    var sc = document.querySelector("#v-" + el + " .scroll"); if (sc && el !== "estudiante") sc.scrollTop = 0;
   }
   window.addEventListener("hashchange", ir);
 
@@ -87,13 +241,15 @@
     planElegido = k;
     var p = PLANES[k], sub = get(K.sub);
     $("pagoResumen").innerHTML = "<strong>Plan " + p.nombre + "</strong> · $" + p.precio + " al mes (precio de ejemplo)<br>" +
-      p.promosDia + (p.promosDia === 1 ? " promoción" : " promociones") + " al día · alcance de " + p.alcance + " m";
+      p.promosSemana + (p.promosSemana === 1 ? " promoción" : " promociones") + " por semana · avisa a estudiantes a " + p.alcance + " m";
     if (sub && sub.negocio) $("pagoNegocio").value = sub.negocio;
   }
   $("formPago").addEventListener("submit", function (e) {
     e.preventDefault();
+    var previa = get(K.sub) || {};
     var metodo = document.querySelector('input[name="metodo"]:checked').value;
-    set(K.sub, { plan: planElegido, negocio: $("pagoNegocio").value.trim(), metodo: metodo, fecha: new Date().toISOString() });
+    set(K.sub, { plan: planElegido, negocio: $("pagoNegocio").value.trim(), metodo: metodo, fecha: new Date().toISOString(),
+                 ubicacion: previa.ubicacion || { x: -40, y: -60 } });
     location.hash = "#confirmado";
   });
 
@@ -104,17 +260,39 @@
       "</strong> ($" + p.precio + "/mes, precio de ejemplo). Método: " + esc(sub.metodo) + ".";
   }
 
-  function verPanel() {
-    var sub = get(K.sub), p = PLANES[sub.plan], mias = misPromosHoy();
-    $("panelPlan").innerHTML = "<strong>" + esc(sub.negocio) + "</strong><br>Plan " + p.nombre + " · alcance " + p.alcance + " m";
-    if (!$("pLocal").value) $("pLocal").value = sub.negocio;
+  function promosDeLaSemana(fecha) {
+    var l = lunesDe(fecha);
+    return propias().filter(function (p) { return lunesDe(p.fecha) === l; });
+  }
 
-    var usadas = mias.length, lleno = usadas >= p.promosDia;
-    $("panelLimite").textContent = "Promociones de hoy: " + usadas + " de " + p.promosDia +
-      (lleno ? " · Llegaste al límite de tu plan." : "");
+  function dibujarMapaNegocio() {
+    var sub = get(K.sub), p = PLANES[sub.plan], u = sub.ubicacion;
+    var otros = EJEMPLOS.map(function (e) { return { x: e.x, y: e.y, alcance: PLANES[e.plan].alcance, plan: e.plan, nombre: e.local, off: true }; });
+    dibujarMapa($("mapaNegocio"), {
+      centro: Math.hypot(u.x, u.y) > 300 ? u : { x: 0, y: 0 },
+      locales: otros.concat([{ x: u.x, y: u.y, alcance: p.alcance, plan: sub.plan, nombre: sub.negocio || "Tu local" }]),
+      yo: null
+    });
+  }
+
+  function verPanel() {
+    var sub = get(K.sub), p = PLANES[sub.plan];
+    if (!sub.ubicacion) { sub.ubicacion = { x: -40, y: -60 }; set(K.sub, sub); }
+    $("panelPlan").innerHTML = "<strong>" + esc(sub.negocio) + "</strong><br>Plan " + p.nombre + " · avisa a estudiantes a " + p.alcance + " m de tu local";
+    if (!$("pLocal").value) $("pLocal").value = sub.negocio;
+    if (!$("pFecha").value) $("pFecha").value = hoy();
+    $("pFecha").min = hoy();
+    dibujarMapaNegocio();
+    $("ubicEstado").textContent = "Ubicación guardada" + (Math.hypot(sub.ubicacion.x, sub.ubicacion.y) > 1000
+      ? " (a " + metros(Math.hypot(sub.ubicacion.x, sub.ubicacion.y)) + " del Parque Central)." : ".");
+
+    var semana = promosDeLaSemana($("pFecha").value || hoy()), usadas = semana.length, lleno = usadas >= p.promosSemana;
+    $("panelLimite").textContent = "Semana del " + diaTxt(lunesDe($("pFecha").value)).replace("Hoy", "lunes") + " al " + diaTxt(domingoDe($("pFecha").value)) +
+      ": " + usadas + " de " + p.promosSemana + (p.promosSemana === 1 ? " promoción" : " promociones") +
+      (lleno ? " · Llegaste al límite semanal de tu plan." : "");
     $("panelLimite").classList.toggle("full", lleno);
     $("btnPublicar").disabled = lleno;
-    $("btnPublicar").textContent = lleno ? "Límite del plan alcanzado" : "Publicar promoción";
+    $("btnPublicar").textContent = lleno ? "Límite semanal alcanzado" : "Publicar promoción";
 
     $("btnIA").classList.toggle("hidden", !p.ia);
     $("iaBloqueo").classList.toggle("hidden", p.ia);
@@ -124,26 +302,41 @@
     $("soporte").classList.toggle("hidden", !p.soporte);
     $("promoError").classList.add("hidden");
 
-    var stats = get(K.stats, {});
+    var stats = get(K.stats, {}), lunesHoy = lunesDe(hoy());
+    var mias = propias().filter(function (m) { return m.fecha >= lunesHoy; }).sort(function (a, b) { return a.fecha < b.fecha ? -1 : 1; });
     $("misPromos").innerHTML = mias.length ? mias.map(function (m) {
-      var st = estado(m), s = stats[m.id] || { vistas: 0, canjes: 0 };
-      var stTxt = (!publicada(m) && st !== "caducada") ? "Programada" : ETQ[st];
-      if (stTxt === "Programada") st = "proxima";
+      var esHoy = m.fecha === hoy(), st = esHoy ? estado(m) : (m.fecha < hoy() ? "caducada" : "proxima");
+      var stTxt = esHoy && !publicada(m) && st !== "caducada" ? "Programada" : (esHoy ? ETQ[st] : m.fecha < hoy() ? "Pasada" : "Próxima");
+      var s = stats[m.id] || {};
       return '<div class="mine"><div class="mine-top"><strong>' + esc(m.oferta) + '</strong>' +
         '<span class="estado ' + st + '">' + stTxt + "</span></div>" +
-        "<span>" + esc(m.local) + " · " + m.inicio + "–" + m.fin + " · código " + m.codigo + "</span>" +
-        "<span class=\"hint\">Simulación: los estudiantes la ven a " + m.distancia + " m" +
-        (m.publicar ? " · se publica a las " + m.publicar + (publicada(m) ? " (ya publicada)" : " (programada)") : "") + "</span>" +
-        (p.estadisticas ? "<span>📊 Vistas: <strong>" + s.vistas + "</strong> · Canjes: <strong>" + s.canjes + "</strong></span>"
-                        : '<span class="hint">Estadísticas de vistas y canjes: plan Premium.</span>') +
+        "<span>" + diaTxt(m.fecha) + " · " + m.inicio + "–" + m.fin + " · código " + m.codigo + "</span>" +
+        '<span class="hint">Avisa a estudiantes a ' + m.alcance + " m" + (m.publicar ? " · se publica a las " + m.publicar : "") + "</span>" +
+        (p.estadisticas ? "<span>📊 Avisos: <strong>" + (s.avisos || 0) + "</strong> · Vistas: <strong>" + (s.vistas || 0) + "</strong> · Canjes: <strong>" + (s.canjes || 0) + "</strong></span>"
+                        : '<span class="hint">Estadísticas de avisos, vistas y canjes: plan Premium.</span>') +
         '<button class="linklike" data-borrar="' + m.id + '">Eliminar</button></div>';
-    }).join("") : '<p class="hint">Aún no has publicado promociones hoy.</p>';
+    }).join("") : '<p class="hint">Aún no tienes promociones esta semana.</p>';
   }
+  $("pFecha").addEventListener("change", verPanel);
+
+  $("mapaNegocio").addEventListener("click", function (e) {
+    var sub = get(K.sub); sub.ubicacion = puntoEnMapa(this, e); set(K.sub, sub); verPanel();
+  });
+  $("btnUbicarGPS").addEventListener("click", function () {
+    if (!("geolocation" in navigator)) { toast("Este navegador no permite usar la ubicación."); return; }
+    $("ubicEstado").textContent = "Buscando tu ubicación… acepta el permiso.";
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      var sub = get(K.sub); sub.ubicacion = aMetros(pos.coords.latitude, pos.coords.longitude); set(K.sub, sub);
+      verPanel(); toast("Ubicación del local guardada con GPS (±" + Math.round(pos.coords.accuracy) + " m).");
+    }, function (err) {
+      $("ubicEstado").textContent = err.code === 1 ? "No diste permiso de ubicación." : "No se pudo obtener la ubicación.";
+    }, { enableHighAccuracy: true, timeout: 20000 });
+  });
 
   var IA_TEXTOS = [
     function (l, o) { return o ? "¡Hoy en " + l + "! " + o + ". Muestra tu código ProxiPromo en caja y aprovecha." : "¡Hoy en " + l + "! 2x1 en tu bebida favorita. Ven con un amigo y muestra tu código en caja."; },
-    function (l, o) { return o ? o + " solo por hoy en " + l + ". ¿Pausa entre clases? Te esperamos." : "Combo estudiante en " + l + ": bebida + snack a precio especial solo hoy."; },
-    function (l, o) { return o ? "Antojo de la tarde resuelto: " + o + " en " + l + ". Válido solo hoy." : "Happy hour en " + l + ": 20% de descuento mostrando tu código ProxiPromo."; }
+    function (l, o) { return o ? o + " solo por hoy en " + l + ". ¿Pausa entre clases? Estás a pasos." : "Combo estudiante en " + l + ": bebida + snack a precio especial solo hoy."; },
+    function (l, o) { return o ? "Antojo resuelto: " + o + " en " + l + ". Válido solo hoy." : "Happy hour en " + l + ": 20% de descuento mostrando tu código ProxiPromo."; }
   ];
   var iaIdx = 0;
   $("btnIA").addEventListener("click", function () {
@@ -158,75 +351,118 @@
   $("formPromo").addEventListener("submit", function (e) {
     e.preventDefault();
     var sub = get(K.sub), p = PLANES[sub.plan], err = $("promoError");
-    var ini = $("pInicio").value, fin = $("pFin").value, pub = p.programar ? $("pPublicar").value : "";
+    var fecha = $("pFecha").value, ini = $("pInicio").value, fin = $("pFin").value, pub = p.programar ? $("pPublicar").value : "";
     function fallo(m) { err.textContent = m; err.classList.remove("hidden"); }
-    if (misPromosHoy().length >= p.promosDia) return fallo("Llegaste al límite de " + p.promosDia + " promoción(es) al día de tu plan.");
+    if (!fecha || fecha < hoy()) return fallo("Elige hoy o un día de esta semana en adelante.");
+    if (promosDeLaSemana(fecha).length >= p.promosSemana) return fallo("Llegaste al límite de " + p.promosSemana + " promoción(es) por semana de tu plan.");
     if (mins(fin) <= mins(ini)) return fallo("La hora de fin debe ser después de la hora de inicio.");
     if (pub && mins(pub) >= mins(fin)) return fallo("La hora de publicación debe ser antes de que termine la oferta.");
-    var todas = get(K.promos, []);
+    var todas = propias();
     todas.push({
-      id: "m" + Date.now().toString(36), fecha: hoy(), propia: true, destacado: !!p.destacado, plan: sub.plan,
-      local: $("pLocal").value.trim(), oferta: $("pOferta").value.trim(), inicio: ini, fin: fin, publicar: pub || null,
-      distancia: 10 + Math.floor(Math.random() * (p.alcance - 9)), codigo: codigoNuevo()
+      id: "m" + Date.now().toString(36), fecha: fecha, propia: true, destacado: !!p.destacado, plan: sub.plan, alcance: p.alcance,
+      x: sub.ubicacion.x, y: sub.ubicacion.y,
+      local: $("pLocal").value.trim(), oferta: $("pOferta").value.trim(), inicio: ini, fin: fin, publicar: pub || null, codigo: codigoNuevo()
     });
     set(K.promos, todas);
     $("pOferta").value = ""; $("iaNota").classList.add("hidden"); delete $("btnIA").dataset.base;
-    toast(pub && mins(pub) > minsAhora() ? "Promoción programada para las " + pub + "." : "¡Promoción publicada! Ya aparece en la sección estudiantes.");
+    toast(fecha !== hoy() ? "Promoción guardada para el " + diaTxt(fecha) + "."
+      : pub && mins(pub) > minsAhora() ? "Promoción programada para las " + pub + "."
+      : "¡Publicada! Los estudiantes que pasen a menos de " + p.alcance + " m recibirán el aviso.");
     verPanel();
   });
 
   $("misPromos").addEventListener("click", function (e) {
     var id = e.target.getAttribute("data-borrar"); if (!id) return;
     if (!confirm("¿Eliminar esta promoción?")) return;
-    set(K.promos, get(K.promos, []).filter(function (p) { return p.id !== id; }));
+    set(K.promos, propias().filter(function (p) { return p.id !== id; }));
     verPanel();
   });
 
   $("btnReset").addEventListener("click", function () {
-    if (!confirm("¿Borrar suscripción, promociones y canjes de prueba de este dispositivo?")) return;
+    if (!confirm("¿Borrar suscripción, promociones, avisos y canjes de prueba de este dispositivo?")) return;
     Object.keys(K).forEach(function (k) { localStorage.removeItem(K[k]); });
-    $("pLocal").value = ""; $("pagoNegocio").value = "";
+    $("pLocal").value = ""; $("pagoNegocio").value = ""; $("pFecha").value = "";
     location.hash = "#inicio";
   });
 
   // ============================================================
   //  ESTUDIANTES
   // ============================================================
+  function entrarEstudiante() {
+    if (modo === "gps" && gpsWatch == null) ponerModo("gps"); else verLista();
+    estadoBotonNotif();
+    revisarCercania();
+  }
+
   var ORDEN = { vigente: 0, proxima: 1, caducada: 2 };
+  function tarjeta(p, d, cerca) {
+    var st = estado(p);
+    return '<button class="promo ' + st + (cerca ? "" : " lejos") + (p.destacado && st !== "caducada" && cerca ? " dest" : "") + '" data-id="' + p.id + '">' +
+      '<div class="promo-top"><span class="promo-local">' + esc(p.local) + '</span>' +
+      '<span class="estado ' + st + '">' + ETQ[st] + "</span></div>" +
+      '<div class="promo-oferta">' + esc(p.oferta) + "</div>" +
+      '<div class="promo-hours">🕒 Válido hoy de ' + p.inicio + " a " + p.fin + "</div>" +
+      '<div class="promo-meta">📍 a ' + metros(d) +
+      (p.ejemplo ? ' <span class="badge">Ejemplo</span>' : ' <span class="badge mia">Nueva</span>') +
+      (p.destacado ? ' <span class="badge dest">⭐ Destacado</span>' : "") +
+      (canjeado(p.id) ? ' <span class="badge canj">Canjeado</span>' : "") + "</div>" +
+      (cerca ? "" : '<div class="promo-aviso">' + (st === "caducada" ? "Esta promo ya terminó por hoy." : "Te avisamos cuando estés a menos de " + p.alcance + " m (faltan " + metros(d - p.alcance) + ")") + "</div>") +
+      "</button>";
+  }
   function verLista() {
-    var radio = get(K.radio, 300);
-    document.querySelectorAll(".chip").forEach(function (c) { c.classList.toggle("on", +c.dataset.radio === radio); });
-    var items = todasLasPromos().filter(function (p) { return publicada(p) && p.distancia <= radio; });
-    items.sort(function (a, b) {
-      var ea = estado(a), eb = estado(b);
-      if (ea === "caducada" || eb === "caducada") { if (ea !== eb) return ORDEN[ea] - ORDEN[eb]; }
-      if (!!b.destacado !== !!a.destacado) return b.destacado ? 1 : -1;
-      return ORDEN[ea] - ORDEN[eb] || a.distancia - b.distancia;
+    if (vistaActual !== "estudiante") return;
+    document.querySelectorAll("[data-modo]").forEach(function (c) { c.classList.toggle("on", c.dataset.modo === modo); });
+    $("simControles").classList.toggle("hidden", modo !== "sim");
+    var todas = promosDeHoy().filter(publicada);
+    dibujarMapa($("mapaEstudiante"), {
+      centro: modo === "gps" && Math.hypot(yo.x, yo.y) > 300 ? yo : { x: 0, y: 0 },
+      locales: todas.map(function (p) { return { x: p.x, y: p.y, alcance: p.alcance, plan: p.plan, nombre: p.local, off: estado(p) === "caducada" }; }),
+      yo: yo
     });
-    $("lista").innerHTML = items.length ? items.map(function (p) {
-      var st = estado(p);
-      return '<button class="promo ' + st + (p.destacado && st !== "caducada" ? " dest" : "") + '" data-id="' + p.id + '">' +
-        '<div class="promo-top"><span class="promo-local">' + esc(p.local) + '</span>' +
-        '<span class="estado ' + st + '">' + ETQ[st] + "</span></div>" +
-        '<div class="promo-oferta">' + esc(p.oferta) + "</div>" +
-        '<div class="promo-hours">🕒 Válido hoy de ' + p.inicio + " a " + p.fin + "</div>" +
-        '<div class="promo-meta">📍 a ' + p.distancia + " m" +
-        (p.ejemplo ? ' <span class="badge">Ejemplo</span>' : ' <span class="badge mia">Nueva</span>') +
-        (p.destacado ? ' <span class="badge dest">⭐ Destacado</span>' : "") +
-        (canjeado(p.id) ? ' <span class="badge canj">Canjeado</span>' : "") + "</div></button>";
-    }).join("") : '<p class="empty">No hay promociones a menos de ' + radio + " m. Prueba con una distancia mayor.</p>";
-    listaId = setInterval(verLista, 30000);
+    var lejosCentro = Math.hypot(yo.x, yo.y);
+    $("ubicTexto").textContent = modo === "sim"
+      ? "Simulador: toca el mapa para moverte o pulsa Caminar. Los círculos son el radio del plan de cada local."
+      : gpsInfo + (lejosCentro > 1000 ? " · Estás a " + metros(lejosCentro) + " de los locales de ejemplo (centro de Loja). Para probar con GPS, ubica tu local en 'Soy negocio' con el GPS." : "");
+
+    var conD = todas.map(function (p) { return { p: p, d: dist(yo, p) }; });
+    function ordenar(a, b) {
+      var ea = estado(a.p), eb = estado(b.p);
+      if ((ea === "caducada") !== (eb === "caducada")) return ea === "caducada" ? 1 : -1;
+      if (!!b.p.destacado !== !!a.p.destacado) return b.p.destacado ? 1 : -1;
+      return ORDEN[ea] - ORDEN[eb] || a.d - b.d;
+    }
+    var cerca = conD.filter(function (o) { return o.d <= o.p.alcance || avisado(o.p.id); }).sort(ordenar);
+    var lejos = conD.filter(function (o) { return !(o.d <= o.p.alcance || avisado(o.p.id)); }).sort(function (a, b) {
+      var ca = estado(a.p) === "caducada", cb = estado(b.p) === "caducada";
+      return ca !== cb ? (ca ? 1 : -1) : (a.d - a.p.alcance) - (b.d - b.p.alcance);
+    });
+    $("lista").innerHTML = cerca.length ? cerca.map(function (o) { return tarjeta(o.p, o.d, true); }).join("")
+      : '<p class="empty">Todavía no estás cerca de ningún local. Camina (o usa el simulador) y te avisamos.</p>';
+    $("listaLejos").innerHTML = lejos.map(function (o) { return tarjeta(o.p, o.d, false); }).join("") || '<p class="hint">—</p>';
+    clearInterval(listaId); listaId = setInterval(verLista, 30000);
   }
   document.querySelector(".filters").addEventListener("click", function (e) {
-    var r = e.target.getAttribute("data-radio"); if (!r) return;
-    set(K.radio, +r); clearInterval(listaId); verLista();
+    var m = e.target.getAttribute("data-modo"); if (m) ponerModo(m);
   });
-  $("lista").addEventListener("click", function (e) {
-    var b = e.target.closest(".promo"); if (!b) return;
-    var p = buscar(b.dataset.id);
+  $("mapaEstudiante").addEventListener("click", function (e) {
+    if (modo !== "sim") { toast("Estás usando el GPS real. Cambia a Simulador para moverte tocando el mapa."); return; }
+    pararCaminata(); moverA(puntoEnMapa(this, e));
+  });
+  $("btnCaminar").addEventListener("click", caminar);
+  $("btnReiniciarAvisos").addEventListener("click", function () {
+    var o = get(K.avisos, {}); delete o[hoy()]; set(K.avisos, o);
+    pararCaminata(); rutaPos = 0; moverA({ x: RUTA[0][0], y: RUTA[0][1] });
+    toast("Avisos reiniciados. Vuelve a caminar para recibirlos.");
+  });
+
+  function abrirPromo(id) {
+    var p = buscar(id); if (!p) return;
     if (estado(p) === "caducada") { toast("Esta promoción ya caducó (era válida de " + p.inicio + " a " + p.fin + ")."); return; }
-    location.hash = "#codigo/" + p.id;
-  });
+    if (!avisado(id) && dist(yo, p) > p.alcance) { toast("Acércate a menos de " + p.alcance + " m de " + p.local + " para recibir el código."); return; }
+    location.hash = "#codigo/" + id;
+  }
+  $("lista").addEventListener("click", function (e) { var b = e.target.closest(".promo"); if (b) abrirPromo(b.dataset.id); });
+  $("listaLejos").addEventListener("click", function (e) { var b = e.target.closest(".promo"); if (b) abrirPromo(b.dataset.id); });
 
   function verCodigo(id) {
     var p = buscar(id); if (!p) { location.hash = "#estudiante"; return; }
@@ -246,8 +482,7 @@
     }
     tick(); timerId = setInterval(tick, 1000);
     $("btnCanjee").onclick = function () {
-      var c = get(K.canjes, {}); c[hoy()] = (c[hoy()] || []).concat(id); set(K.canjes, c);
-      sumarStat(id, "canjes");
+      marcarDelDia(K.canjes, id); sumarStat(id, "canjes");
       location.hash = "#canjeado/" + id;
     };
   }

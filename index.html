@@ -27,14 +27,14 @@
       <div class="home">
         <div class="home-logo">P</div>
         <h1>ProxiPromo</h1>
-        <p class="home-sub">Ofertas del día en Loja, cerca de ti.</p>
+        <p class="home-sub">Pasa cerca de un local y te llega su promo del día.</p>
         <a class="entry" href="#estudiante">
           <span class="entry-emoji">🎓</span>
-          <span><strong>Soy estudiante</strong><small>Ver promociones de hoy cerca de mí</small></span>
+          <span><strong>Soy estudiante</strong><small>Gratis · recibe avisos cuando estés cerca de un local</small></span>
         </a>
         <a class="entry" href="#negocio">
           <span class="entry-emoji">🏪</span>
-          <span><strong>Soy negocio</strong><small>Publicar promociones y ver planes</small></span>
+          <span><strong>Soy negocio</strong><small>Suscríbete y avisa a los estudiantes que pasan cerca</small></span>
         </a>
         <a class="home-link" href="mensaje.html">Ver el mensaje de las 9 a. m. (demo)</a>
         <button id="btnInstalar" class="btn btn-secondary hidden">📲 Instalar app</button>
@@ -47,7 +47,7 @@
     <section class="screen" id="v-negocio">
       <header class="plain-header"><a class="back" href="#inicio" aria-label="Volver">←</a><strong>Planes para negocios</strong></header>
       <div class="scroll">
-        <p class="lead">Elige un plan para publicar tus promociones del día.</p>
+        <p class="lead">Cuando un estudiante pasa dentro del radio de tu plan, le llega tu promoción al celular.</p>
         <p class="tag-example">Precios de ejemplo · mensuales en USD</p>
         <div id="planes" class="plans"></div>
         <a id="irPanel" class="btn btn-secondary hidden" href="#panel">Ya tengo plan: ir a mi panel</a>
@@ -92,8 +92,19 @@
         <div id="panelPlan" class="summary"></div>
         <div id="panelLimite" class="limit"></div>
 
+        <div class="form">
+          <h2>Ubicación de tu local</h2>
+          <p class="hint">Toca el mapa para ubicar tu local o usa el GPS del celular. El círculo es el radio en el que se avisa a los estudiantes.</p>
+          <svg id="mapaNegocio" class="mapa" aria-label="Mapa de tu local"></svg>
+          <button type="button" id="btnUbicarGPS" class="btn btn-secondary">📡 Usar mi ubicación actual (GPS)</button>
+          <p id="ubicEstado" class="hint"></p>
+        </div>
+
         <form id="formPromo" class="form">
-          <h2>Crear promoción de hoy</h2>
+          <h2>Crear promoción</h2>
+          <label>Día de la promoción
+            <input id="pFecha" type="date" required>
+          </label>
           <label>Nombre del local
             <input id="pLocal" required maxlength="40">
           </label>
@@ -115,7 +126,7 @@
           <button id="btnPublicar" class="btn btn-primary btn-big" type="submit">Publicar promoción</button>
         </form>
 
-        <h2 class="mt">Mis promociones de hoy</h2>
+        <h2 class="mt">Mis promociones de esta semana</h2>
         <div id="misPromos"></div>
 
         <p id="soporte" class="hint hidden">⭐ Soporte prioritario (simulado): respuesta en menos de 2 horas.</p>
@@ -128,15 +139,25 @@
 
     <!-- ESTUDIANTE · LISTA -->
     <section class="screen" id="v-estudiante">
-      <header class="plain-header"><a class="back" href="#inicio" aria-label="Volver">←</a><strong>Promociones de hoy</strong></header>
-      <div class="filters" role="group" aria-label="Distancia">
-        <span>Hasta</span>
-        <button class="chip" data-radio="30">30 m</button>
-        <button class="chip" data-radio="100">100 m</button>
-        <button class="chip" data-radio="300">300 m</button>
+      <header class="plain-header"><a class="back" href="#inicio" aria-label="Volver">←</a><strong>Cerca de ti</strong></header>
+      <div class="filters" role="group" aria-label="Ubicación">
+        <button class="chip" data-modo="sim">🚶 Simulador</button>
+        <button class="chip" data-modo="gps">📡 GPS real</button>
+        <button id="btnNotif" class="chip chip-notif">🔔 Activar avisos</button>
       </div>
       <div class="scroll list-bg">
+        <div class="map-card">
+          <svg id="mapaEstudiante" class="mapa" aria-label="Mapa con tu ubicación y los locales"></svg>
+          <div id="simControles" class="sim-controls">
+            <button id="btnCaminar" class="btn btn-primary">▶ Caminar</button>
+            <button id="btnReiniciarAvisos" class="btn btn-secondary">Reiniciar avisos</button>
+          </div>
+          <p id="ubicTexto" class="hint"></p>
+        </div>
+        <h2>Cerca de ti ahora</h2>
         <div id="lista"></div>
+        <h2 class="mt">Otras promos de hoy (fuera de alcance)</h2>
+        <div id="listaLejos"></div>
         <p class="proto-note">Las marcadas como "Ejemplo" son locales ficticios o genéricos.</p>
       </div>
     </section>
@@ -173,6 +194,13 @@
     </section>
 
     <div id="toast" class="toast hidden" role="status"></div>
+
+    <!-- Notificación por cercanía (estilo notificación del celular) -->
+    <button id="notif" class="notif hidden" role="alert">
+      <span class="notif-app"><span class="notif-icon">P</span> ProxiPromo · ahora</span>
+      <strong id="notifTitulo"></strong>
+      <span id="notifTexto"></span>
+    </button>
   </div>
 
   <script src="config.js"></script>
